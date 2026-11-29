@@ -233,8 +233,8 @@ body.submitted .wrap{max-width:800px}
   <option value="Deputy Manager" data-ar="Deputy Manager" data-en="Deputy Manager"></option>
   <option value="Manager" data-ar="Manager" data-en="Manager"></option>
  </select>
- <label >👤 الاسم الكامل (رباعي) <i>/ Full name (four names)</i></label>
- <input name="name" required minlength="8" autocomplete="name">
+ <label >👤 الاسم الكامل (ثلاثي فأعلى) <i>/ Full name (at least three names)</i></label>
+ <input name="name" required autocomplete="name">
  <div class="row">
   <div><label >🚻 النوع <i>/ Gender</i></label>
    <select name="gender" required><option value="" data-ar="اختر" data-en="Select"></option><option value="Male" data-ar="ذكر" data-en="Male"></option><option value="Female" data-ar="أنثى" data-en="Female"></option></select></div>
@@ -591,17 +591,23 @@ $("#demoBtn").onclick=async()=>{
 /* التحقق */
 function validate(i){
   if(TEST)return true; /* ⏸️ وضع الاختبار: عبور من غير أي تحقق */
-  let ok=true,msg="";
+  let ok=true,msg="",nameErr="";
   $$(".step")[i].querySelectorAll("input[required],select[required]").forEach(el=>{
     let bad=el.name==="photo"?!f.elements.photoData.value:(el.type==="checkbox"?!el.checked:!el.value.trim());
     if(el.name==="nid"&&!/^\d{14}$/.test(el.value)) bad=true;
     if(el.name==="phone"&&!/^01[0125]\d{8}$/.test(el.value)) bad=true;
-    if(el.name==="name"&&el.value.trim().split(/\s+/).length<3) bad=true;
+    if(el.name==="name"){
+      const v=el.value.replace(/\s+/g," ").trim();
+      if(v.split(" ").length<3||!/^[\u0621-\u064A]+(?: [\u0621-\u064A]+)*$/.test(v)){
+        bad=true;
+        nameErr=T("الاسم لازم يكون عربي و٣ كلمات على الأقل.","Name must be Arabic and at least 3 words.");
+      } else el.value=v;
+    }
      if(el.name==="photo"&&!f.elements.photoData.value) bad=true;
     el.classList.toggle("bad",bad); if(bad)ok=false;
   });
   const w=f.whatsapp.value; if(i===1&&w&&!/^01[0125]\d{8}$/.test(w)){f.whatsapp.classList.add("bad");ok=false}
-  if(!ok&&!msg)msg=T("راجع الحقول المظللة بالأحمر.","Please check the fields marked in red.");
+  if(!ok&&!msg)msg=nameErr||T("راجع الحقول المظللة بالأحمر.","Please check the fields marked in red.");
   $("#msg").textContent=ok?"":msg; if(!ok)alert(msg); return ok;
 }
 function show(i){

@@ -737,7 +737,11 @@ const scopeRows=()=>{
  return ROWS;
 };
 const base=()=>{const[s,e]=range();return scopeRows().filter(r=>(!S.branch||r.branch===S.branch)&&(!S.pos||r.position===S.pos||r._eposition===S.pos)&&(!S.hr||(S.hr==="none"?!r._hr:r._hr===S.hr))&&dOf(r)>=s&&dOf(r)<=e)};
-const listRows=()=>{const q=S.q.trim().toLowerCase();return base().filter(r=>(S.status==="all"||r.Status===S.status)&&(!q||(r.name+r.phone+r.whatsapp).toLowerCase().includes(q)))};
+const arNums=s=>String(s==null?"":s).replace(/[٠-٩]/g,d=>String.fromCharCode(48+d.charCodeAt(0)-0x0660)).replace(/[۰-۹]/g,d=>String.fromCharCode(48+d.charCodeAt(0)-0x06F0));
+const phoneDigits=v=>{let s=arNums(v).replace(/\D/g,"");if(s.indexOf("00")===0)s=s.slice(2);if(s.indexOf("20")===0&&s.length>10)s=s.slice(2);if(s.indexOf("0")===0)s=s.slice(1);return s};
+const matchQ=(r,q)=>{const t=q.trim().toLowerCase();if(!t)return true;const d=phoneDigits(t);if(d&&(phoneDigits(r.phone).indexOf(d)>=0||phoneDigits(r.whatsapp).indexOf(d)>=0))return true;return String(r.name||"").toLowerCase().indexOf(t)>=0};
+const searchScope=()=>scopeRows().filter(r=>matchQ(r,S.q));
+const listRows=()=>searchScope().filter(r=>S.status==="all"||r.Status===S.status);
 function periodLabel(){if(S.from||S.to)return T("من ","From ")+(S.from||T("البداية","start"))+T(" إلى "," to ")+(S.to||T("اليوم","today"));return T({1:"اليوم",7:"الأسبوع الماضي",30:"آخر 30 يوم",0:"كل الفترات"}[S.period],{1:"Today",7:"Last week",30:"Last 30 days",0:"All time"}[S.period])}
 document.querySelectorAll("[data-p]").forEach(c=>c.onclick=()=>{S.period=+c.dataset.p;S.from=S.to="";draw()});
 $("#df").onchange=e=>{S.from=e.target.value;S.period=null;draw()};$("#dtt").onchange=e=>{S.to=e.target.value;S.period=null;draw()};
@@ -779,7 +783,7 @@ function draw(){
  if(S.tab==="set"){$("#set").classList.remove("hide");$("#ptitle").textContent=T("الإعدادات","Settings")+" | MC Men's Club";return drawSet()}
  if(dash)return drawDash();
  $("#q").classList.remove("hide");$("#chips").classList.remove("hide");
- const rows0=base(),q=S.q.trim().toLowerCase(),rr=rows0.filter(r=>!q||(r.name+r.phone+r.whatsapp).toLowerCase().includes(q));
+ const rr=searchScope();
  $("#chips").innerHTML=`${S.hr?`<span class="chip" style="color:${hrColor(S.hr)};border-color:${hrColor(S.hr)}" title="${T("إلغاء فلتر HR","Clear HR filter")}" data-a="${act(()=>{S.hr="";draw()})}">👤 ${esc(S.hr==="none"?T("بدون HR","No HR"):(hrById(S.hr)||{}).name)} ✕</span>`:""}<span class="chip ${S.status==="all"?"on":""}" data-a="${act(()=>{S.status="all";draw()})}">${T("الكل","All")} (${rr.length})</span>`+Object.keys(ST).map(k=>`<span class="chip ${S.status===k?"on":""}${k==="Rejected"?" rj":""}" data-a="${act(()=>{S.status=k;draw()})}">${stT(k)} (${rr.filter(r=>r.Status===k).length})</span>`).join("");
  const rows=listRows();
  if(RETABS.indexOf(S.tab)>=0)$("#ptitle").textContent=RETITLE[S.tab]+" | MC Men's Club"+T(" — أرشيف الطلبات"," — applications archive")+(S.branch?" | "+T("الفرع:","Branch:")+S.branch:"")+(S.pos?" | "+T("الوظيفة:","Position:")+S.pos:"");

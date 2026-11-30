@@ -328,7 +328,7 @@ async function printA4(sel){
  const oldTitle=document.title;
  if(sel==="#rpb"&&REPORT_ROW){
   const safe=s=>String(s||"").replace(/[\\/:*?"<>|\x00-\x1f]/g," ").replace(/\s+/g," ").trim();
-  document.title=["MC Men's Club",safe(REPORT_ROW.ref),safe(REPORT_ROW.name)].filter(Boolean).join(" - ");
+  document.title=["MC Men's Club",safe(REPORT_ROW.ref),safe(REPORT_ROW.branch),safe(REPORT_ROW.name)].filter(Boolean).join(" - ");
  }
  const restore=fitA4(sel);
  const back=()=>{restore();document.title=oldTitle;window.removeEventListener("afterprint",back)};

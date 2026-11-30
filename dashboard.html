@@ -292,7 +292,7 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
  </div>
 </div>
 <div id="dt"></div>
-<div id="rp" class="hide"><div class="rp-bar"><button class="btn r" onclick="printA4('#rpb')" data-ar="🖨️ طباعة / حفظ PDF" data-en="🖨️ Print / Save PDF">🖨️ طباعة / حفظ PDF</button><button class="btn" id="rpout" data-ar="📧 إرسال عبر Outlook" data-en="📧 Send via Outlook">📧 إرسال عبر Outlook</button><button class="btn" id="rpx" data-ar="إغلاق" data-en="Close">إغلاق</button></div><div id="rpb"></div></div>
+<div id="rp" class="hide"><div class="rp-bar"><button class="btn r" onclick="printA4('#rpb')" data-ar="🖨️ طباعة / حفظ PDF" data-en="🖨️ Print / Save PDF">🖨️ طباعة / حفظ PDF</button><button class="btn" id="rpword" data-ar="📝 تنزيل Word" data-en="📝 Download Word">📝 تنزيل Word</button><button class="btn" id="rpx" data-ar="إغلاق" data-en="Close">إغلاق</button></div><div id="rpb"></div></div>
 
 <!-- مفيش مفتاح مدمج في الصفحة — الدخول بكلمة سر بيتبعت للسيرفر -->
 <script>
@@ -1288,7 +1288,7 @@ async function openReport(r){REPORT_ROW=r;$("#rpb").innerHTML=buildReport(r);$("
  const p=await getPhoto(r);
  if(p&&$("#rpph")){const box=$("#rpph").parentNode;const im=document.createElement("img");im.src=p;im.alt="";box.textContent="";box.appendChild(im)}
  else if($("#rpph"))$("#rpph").textContent=T("📷 صورة شخصية / Photo","📷 Photo")}
-function outlookReport(){
+function wordReport(){
  const r=REPORT_ROW;if(!r)return;
  const safe=s=>String(s||"").replace(/[\\/:*?"<>|\x00-\x1f]/g," ").replace(/\s+/g," ").trim();
  const ref=safe(r.ref), name=safe(r.name), branch=safe(r.branch), pos=safe(DV(r,"position")||r.position||"");
@@ -1298,13 +1298,18 @@ function outlookReport(){
  const edu=[eduMap[r.edu]||r.edu||"",r.major||"",r._edu==="Student"?(yearMap[r.year]||r.year||""):(r.gradYear||"")].filter(x=>String(x).trim()).join(" - ");
  const dt=new Date(r.submittedAt); const date=isNaN(dt)?"":dt.toLocaleDateString("ar-EG-u-nu-latn");
  const st=ST[r.Status]||r.Status||"";
- const subj=`MC Men's Club - ${ref} - ${branch} - ${name} - ترشيح لـ Floor Test`;
- const body=`السادة الزملاء،\nتحية طيبة وبعد،\n\nمرفق لسيادتكم بيانات الـ Candidate، وذلك لترشيحه لإجراء اختبار عملي (Floor Test).\nبرجاء التكرم باتخاذ اللازم وتحديد موعد الاختبار.\n\nبيانات المتقدم:\n- رقم الطلب: ${ref}\n- اسم المتقدم: ${name}\n- الفرع: ${branch}\n- الوظيفة: ${pos}\n- رقم الموبايل: ${phone}\n- رقم الواتساب: ${wa}\n- التعليم: ${edu}\n- الحالة الحالية: ${st}\n- تاريخ التقديم: ${date}\n\nشكرًا لكم،\n\nEBRAHIM HASSAN\nSenior Recruitment Specialist\nMC Men's Club\n📞 01026610307`;
- const href="mailto:?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);
- const a=document.createElement("a");a.href=href;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>printA4("#rpb"),700);
+ const rows=[["رقم الطلب",ref],["اسم المتقدم",name],["الفرع",branch],["الوظيفة",pos],["رقم الموبايل",phone],["رقم الواتساب",wa],["التعليم",edu],["الحالة الحالية",st],["تاريخ التقديم",date]].filter(x=>String(x[1]).trim());
+ const body=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${esc(ref)}</title>
+<style>body{font-family:Arial,sans-serif;direction:rtl;text-align:right;padding:24px;color:#111}h2{margin:0 0 16px;font-size:22px}table{border-collapse:collapse;width:100%;max-width:720px}td{border:1px solid #999;padding:8px 10px;font-size:14px;vertical-align:top}td.k{width:180px;background:#f3f3f3;font-weight:700}</style></head><body>
+<h2>بيانات المتقدم</h2>
+<table>${rows.map(([k,v])=>`<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+</body></html>`;
+ const blob=new Blob(["\ufeff",body],{type:"application/msword"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=`MC Men's Club - ${ref} - ${branch} - ${name}.doc`.replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim();
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
-$("#rpout").onclick=outlookReport;
+$("#rpword").onclick=wordReport;
 $("#rpx").onclick=()=>{$("#rp").classList.add("hide");document.body.classList.remove("pr-rp")};
 
 /* ---------- تصدير Excel: ملف واحد بـ 4 تابات ---------- */

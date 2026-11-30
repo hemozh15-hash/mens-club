@@ -325,8 +325,13 @@ function fitA4(sel){
 }
 async function printA4(sel){
  if(REPORT_ROW){const p=await getPhoto(REPORT_ROW);const ph=$("#rpph");if(p&&ph){const box=ph.parentNode;const im=document.createElement("img");im.src=p;im.alt="";box.textContent="";box.appendChild(im)}}
+ const oldTitle=document.title;
+ if(sel==="#rpb"&&REPORT_ROW){
+  const safe=s=>String(s||"").replace(/[\\/:*?"<>|\x00-\x1f]/g," ").replace(/\s+/g," ").trim();
+  document.title=["MC Men's Club",safe(REPORT_ROW.ref),safe(REPORT_ROW.name)].filter(Boolean).join(" - ");
+ }
  const restore=fitA4(sel);
- const back=()=>{restore();window.removeEventListener("afterprint",back)};
+ const back=()=>{restore();document.title=oldTitle;window.removeEventListener("afterprint",back)};
  window.addEventListener("afterprint",back);
  setTimeout(()=>window.print(),90);
 }

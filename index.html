@@ -200,23 +200,25 @@ body.submitted .wrap{max-width:800px}
 }
 .lnkbtn{background:none;border:0;color:var(--or);font-weight:800;cursor:pointer;text-decoration:underline;font-size:inherit;padding:0}
 /* ===== تبويبات الفورم الأساسي ===== */
-.maintabs{display:inline-flex;gap:4px;margin:0 0 12px;padding:3px;background:#fafafa;border:1px solid var(--line);border-radius:10px}
-.maintabs button{flex:none;border:1.5px solid transparent;background:transparent;border-radius:7px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;color:var(--mu)}
+.maintabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 auto 12px;padding:3px;background:#fafafa;border:1px solid var(--line);border-radius:10px;max-width:100%}
+.maintabs button{flex:none;white-space:nowrap;border:1.5px solid transparent;background:transparent;border-radius:7px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;color:var(--mu)}
 .maintabs button.on{background:#fff;color:var(--or2);border-color:var(--or2);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-#paneEval iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
+#paneEval iframe{width:100%;max-width:560px;height:760px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
 .tfstats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tfstat{flex:1;min-width:110px;background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .tfstat span{display:block;font-size:12px;color:var(--mu)}.tfstat b{display:block;font-size:22px;font-weight:800;margin-top:2px}
 .tfstat.hi b{color:var(--or)}.tfstat.go b{color:#1f8a4c}
 .tfbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.tfbar input{flex:1;min-width:150px}
 .tfbar button{white-space:nowrap;font-weight:800}
-.scrollx{overflow-x:auto}#tflist table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}#tflist table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}
 #tflist th{background:var(--or2);color:#fff;text-align:right;padding:9px 10px;font-size:12px;white-space:nowrap}
 #tflist td{padding:9px 10px;border-bottom:1px solid var(--line)}
 #tflist tr.row{cursor:pointer}#tflist tr.row:hover{background:#fff4f4}
 .tfdetail{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafafa;font-size:13px}
 .tfdetail .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .tfdetail .kv span{color:var(--mu)}.tfdetail .kv b{text-align:left;word-break:break-word}
-@media(max-width:600px){#paneEval iframe{height:680px}}
+@media(max-width:600px){#paneEval iframe{height:680px}.maintabs button{padding:6px 8px;font-size:11.5px}.tfstat{min-width:calc(50% - 4px)}}
+@media(min-width:900px){.wrap{max-width:1040px}form,.done,.bar,.testbar,.connmsg{max-width:560px;margin-inline:auto}#paneEval iframe{height:820px}}
+@media print{.maintabs,#paneEval,#paneResults{display:none!important}}
 </style>
 </head>
 <body>

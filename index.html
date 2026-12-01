@@ -199,6 +199,24 @@ body.submitted .wrap{max-width:800px}
  .sect,.fld,.doc-meta div,.doc-top,.decl,.sigs,.hrbox{break-inside:avoid;page-break-inside:avoid}
 }
 .lnkbtn{background:none;border:0;color:var(--or);font-weight:800;cursor:pointer;text-decoration:underline;font-size:inherit;padding:0}
+/* ===== تبويبات الفورم الأساسي ===== */
+.maintabs{display:inline-flex;gap:4px;margin:0 0 12px;padding:3px;background:#fafafa;border:1px solid var(--line);border-radius:10px}
+.maintabs button{flex:none;border:1.5px solid transparent;background:transparent;border-radius:7px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;color:var(--mu)}
+.maintabs button.on{background:#fff;color:var(--or2);border-color:var(--or2);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#paneEval iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
+.tfstats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tfstat{flex:1;min-width:110px;background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tfstat span{display:block;font-size:12px;color:var(--mu)}.tfstat b{display:block;font-size:22px;font-weight:800;margin-top:2px}
+.tfstat.hi b{color:var(--or)}.tfstat.go b{color:#1f8a4c}
+.tfbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.tfbar input{flex:1;min-width:150px}
+.tfbar button{white-space:nowrap;font-weight:800}
+.scrollx{overflow-x:auto}#tflist table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}
+#tflist th{background:var(--or2);color:#fff;text-align:right;padding:9px 10px;font-size:12px;white-space:nowrap}
+#tflist td{padding:9px 10px;border-bottom:1px solid var(--line)}
+#tflist tr.row{cursor:pointer}#tflist tr.row:hover{background:#fff4f4}
+.tfdetail{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafafa;font-size:13px}
+.tfdetail .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tfdetail .kv span{color:var(--mu)}.tfdetail .kv b{text-align:left;word-break:break-word}
+@media(max-width:600px){#paneEval iframe{height:680px}}
 </style>
 </head>
 <body>
@@ -210,6 +228,12 @@ body.submitted .wrap{max-width:800px}
  <p class="sub" data-ar="سجّل بياناتك في دقيقتين وفريق الموارد البشرية هيراجع طلبك" data-en="Apply in two minutes. Our HR team will review your application.">سجّل بياناتك في دقيقتين وفريق الموارد البشرية هيراجع طلبك</p>
  <div class="branch hide" id="branchTag"></div>
 </header>
+<div class="maintabs noprint" id="mainTabs">
+ <button type="button" class="on" id="tabApplyBtn" data-ar="📝 استمارة التقديم" data-en="📝 Application form">📝 استمارة التقديم</button>
+ <button type="button" id="tabEvalBtn" data-ar="📝 استمارة التقييم" data-en="📝 Evaluation form">📝 استمارة التقييم</button>
+ <button type="button" id="tabResultsBtn" data-ar="📊 نتائج التقييم" data-en="📊 Evaluation results">📊 نتائج التقييم</button>
+</div>
+<section id="paneApply">
 <div class="bar" id="bar"><i class="on"></i><i></i><i></i><i></i></div>
 <div class="testbar noprint" id="testbar">
  <span class="connchip" id="connChip">⏳ ...</span>
@@ -373,6 +397,17 @@ body.submitted .wrap{max-width:800px}
   <button type="button" class="p hide" id="printBtn" data-ar="🖨️ طباعة / حفظ PDF" data-en="🖨️ Print / Save as PDF">🖨️ طباعة / حفظ PDF</button>
  </div>
 </div>
+</section>
+<section id="paneEval" class="hide">
+ <iframe id="tfFrame" src="test-floor-form.html?embed=1" title="Test Floor evaluation form"></iframe>
+</section>
+<section id="paneResults" class="hide">
+ <div class="tfstats" id="tfstats"></div>
+ <div class="tfbar"><button type="button" id="tfrefresh" data-ar="🔄 تحديث النتائج" data-en="🔄 Refresh results">🔄 تحديث النتائج</button><input id="tfq" placeholder="ابحث بالاسم أو الفرع أو الموبايل"></div>
+ <div class="scrollx" id="tflist"></div>
+ <div class="tfdetail hide" id="tfdetail"></div>
+ <div id="tfmsg" style="color:var(--err);font-weight:700;margin-top:8px"></div>
+</section>
 </div>
 
 <script>
@@ -871,6 +906,58 @@ function renderReport(d){
     sec.appendChild(grid);R.appendChild(sec);
   });
 }
+/* ====== تبويبات التقييم + النتائج ====== */
+function showPane(which){
+  ["Apply","Eval","Results"].forEach(function(n){
+    $("#pane"+n).classList.toggle("hide", n!==which);
+    $("#tab"+n+"Btn").classList.toggle("on", n===which);
+  });
+  if(which==="Results")loadTF();
+}
+$("#tabApplyBtn").onclick=function(){showPane("Apply")};
+$("#tabEvalBtn").onclick=function(){showPane("Eval")};
+$("#tabResultsBtn").onclick=function(){showPane("Results")};
+
+let TF_ROWS=[],TF_DETAIL=null;
+async function tfApi(q){
+  const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(q)});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function loadTF(){
+  try{
+    const d=await tfApi({action:"testfloorlist"});
+    if(!d||!d.ok)throw new Error((d&&d.err)||"err");
+    TF_ROWS=(d.rows||[]).slice().reverse();drawTF();
+  }catch(e){$("#tfmsg").textContent="تعذر تحميل النتائج. حاول تاني.";}
+}
+function tfEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function drawTF(){
+  const q=($("#tfq").value||"").trim().toLowerCase();
+  const rows=TF_ROWS.filter(function(r){return !q||String(r.name||"").toLowerCase().indexOf(q)>=0||String(r.branch||"").toLowerCase().indexOf(q)>=0||String(r.phone||"").indexOf(q)>=0||String(r.ref||"").toLowerCase().indexOf(q)>=0});
+  const nums=rows.map(function(r){return +r.scorePct}).filter(function(n){return isFinite(n)});
+  const avg=nums.length?Math.round(nums.reduce(function(a,b){return a+b},0)/nums.length):0;
+  const yes=rows.filter(function(r){return r.recommendation==="Confirm"}).length;
+  const no=rows.filter(function(r){return r.recommendation==="Reject"}).length;
+  $("#tfstats").innerHTML='<div class="tfstat"><span>عدد التقييمات</span><b>'+rows.length+'</b></div><div class="tfstat hi"><span>متوسط الدرجة</span><b>'+avg+'%</b></div><div class="tfstat go"><span>تثبيت</span><b>'+yes+'</b></div><div class="tfstat"><span>عدم استمرار</span><b>'+no+'</b></div>';
+  const REC={Confirm:"✅ تثبيت",Extend:"⏳ تمديد",Reject:"❌ عدم استمرار"};
+  $("#tflist").innerHTML='<table><tr><th>الرقم</th><th>التاريخ</th><th>الموظف</th><th>الفرع</th><th>المدير</th><th>الدرجة</th><th>التوصية</th><th>مخالفة</th></tr>'+
+   (rows.map(function(r,i){return '<tr class="row" data-i="'+i+'"><td dir="ltr" style="text-align:right">'+tfEsc(r.ref)+'</td><td>'+tfEsc(String(r.submittedAt||"").slice(0,10))+'</td><td><b>'+tfEsc(r.name||"–")+'</b>'+(r.phone?'<div style="font-size:11px;color:var(--mu)" dir="ltr">'+tfEsc(r.phone)+'</div>':'')+'</td><td>'+tfEsc(r.branch||"–")+'</td><td>'+tfEsc(r.manager||"–")+'</td><td><b style="color:var(--or)">'+tfEsc(r.scorePct||0)+'%</b></td><td>'+tfEsc(REC[r.recommendation]||r.recommendation||"–")+'</td><td>'+(r.flag==="Yes"?"⚠️ نعم":"–")+'</td></tr>'}).join("")||'<tr><td colspan="8" style="text-align:center;color:var(--mu);padding:28px">مفيش تقييمات لسه.</td></tr>')+'</table>';
+  $$("#tflist tr[data-i]").forEach(function(tr){tr.onclick=function(){TF_DETAIL=rows[+tr.dataset.i];drawTF()}});
+  const d=TF_DETAIL;
+  $("#tfdetail").classList.toggle("hide",!d);
+  if(d){
+    const kv=function(a,b){return '<div class="kv"><span>'+tfEsc(a)+'</span><b>'+tfEsc(b||"–")+'</b></div>'};
+    let rating="";try{const o=JSON.parse(d.ratings||"{}"),k=Object.keys(o);rating=k.length?k.map(function(x){return x+": "+o[x]+"/5"}).join(" · "):""}catch(e){}
+    $("#tfdetail").innerHTML='<h3>'+tfEsc(d.ref||"")+' — تفاصيل التقييم</h3>'+kv("الموظف",d.name)+kv("الموبايل",d.phone)+kv("الفرع",d.branch)+kv("مدير الفرع",d.manager+" "+(d.managerPhone||""))+kv("الوظيفة",d.position)+kv("تاريخ التقييم",d.evalDate)+kv("مدة الملاحظة",d.days)+kv("نقاط القوة",d.strengths)+kv("محتاج تحسين",d.improve)+kv("تفاصيل الواقعة",d.flagDetails)+kv("ملاحظات HR",d.notes)+kv("الدرجات",rating);
+  }
+}
+$("#tfrefresh").onclick=loadTF;
+$("#tfq").oninput=drawTF;
+window.addEventListener("message",function(e){if(e&&e.data&&e.data.type==="tf-saved"){loadTF();showPane("Results")}});
+const tfView=new URLSearchParams(location.search).get("view");
+if(tfView==="results")showPane("Results");
+else if(tfView==="eval")showPane("Eval");
 </script>
 </body>
 </html>

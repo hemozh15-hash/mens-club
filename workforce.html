@@ -27,17 +27,17 @@ const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyLRoqo4FuOKSEjKQAXsSg
 const ST={occupied:'مشغول',open:'مفتوح',in_progress:'قيد التنفيذ',on_hold:'معلّق'};
 let D;function seed(){return{seq:6,areas:[1,2,3,4,5].map(i=>({id:i,name:'المنطقة '+i,manager:''})),branches:[],titles:[{id:1,name:'مندوب مبيعات',t:15},{id:2,name:'مشرف مبيعات',t:15},{id:3,name:'مساعد مدير فرع',t:30},{id:4,name:'مدير فرع',t:30}],plan:{},slots:[],emps:[],as:[],cy:[]}}
 let NET={ok:false,msg:''};
-function badge(){const el=$('#wfconn');if(!el)return;el.textContent=NET.ok?'🟢 متصل بالسيرفر':NET.msg?('🔴 '+NET.msg):'⏳ بنفحص الاتصال...';el.className='wfconn '+(NET.ok?'on':(NET.msg?'off':''))}
+function connBadge(){const el=$('#wfconn');if(!el)return;el.textContent=NET.ok?'🟢 متصل بالسيرفر':NET.msg?('🔴 '+NET.msg):'⏳ بنفحص الاتصال...';el.className='wfconn '+(NET.ok?'on':(NET.msg?'off':''))}
 async function call(action,payload){
  try{
   const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},payload||{}))});
   if(!r.ok)throw new Error('HTTP '+r.status);
-  const j=await r.json();NET.ok=j.ok!==false;NET.msg=j.err||'';badge();return j;
- }catch(e){NET.ok=false;NET.msg=(e&&e.message)||String(e);badge();return{ok:false,err:NET.msg}}
+  const j=await r.json();NET.ok=j.ok!==false;NET.msg=j.err||'';connBadge();return j;
+ }catch(e){NET.ok=false;NET.msg=(e&&e.message)||String(e);connBadge();return{ok:false,err:NET.msg}}
 }
 let saveChain=Promise.resolve();
 function save(){saveChain=saveChain.then(async()=>{const r=await call('wfsave',{state:D});if(!r.ok)throw new Error(r.err||'تعذر الحفظ')});saveChain.catch(()=>{});return saveChain}
-async function boot(){badge();const r=await call('wfload');D=(r.ok&&r.state)?r.state:seed();draw()}
+async function boot(){connBadge();const r=await call('wfload');D=(r.ok&&r.state)?r.state:seed();draw()}
 const id=()=>D.seq++;const today=()=>new Date().toISOString().slice(0,10);
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const by=(arr,i)=>arr.find(x=>x.id===i);

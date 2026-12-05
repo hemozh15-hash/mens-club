@@ -76,6 +76,11 @@ function hire(f){if(!f.name.trim())fail('الاسم مطلوب');if(!f.b||!f.t)f
  if(!slot)fail('لا يوجد شاغر مفتوح لهذا الفرع والوظيفة — ارفع العدد المطلوب من "القوى العاملة"');
  const e={id:id(),code,name:f.name.trim(),phone:f.phone,nid:f.nid};D.emps.push(e);try{fill(slot.id,e.id,f.date)}catch(x){D.emps.pop();throw x}return slot.code}
 function resign(emp,date,reason){const a=empAs(emp);if(!a)fail('الموظف غير نشط');if(date>today())fail('التاريخ في المستقبل');if(date<a.start)fail('الاستقالة قبل تاريخ التعيين');a.end=date;a.reason=reason||'غير محدد';openCycle(a.slot,'resignation',date);const c=cyOpen(a.slot);c.prev=a.id}
+function transfer(emp,b,t,date,reason){const a=empAs(emp);if(!a)fail('الموظف غير نشط');if(!b||!t)fail('اختر الفرع والوظيفة');if(b===a.b&&t===a.t)fail('نفس الفرع والوظيفة');if(date>today())fail('التاريخ في المستقبل');if(date<a.start)fail('تاريخ التعديل قبل تاريخ التعيين');
+ const oldSlot=a.slot;a.end=date;a.reason=reason||'نقل';openCycle(oldSlot,'transfer',date);const oc=cyOpen(oldSlot);if(oc)oc.prev=a.id;
+ let slot=D.slots.find(s=>!s.gone&&s.b===b&&s.t===t&&s.st==='open')||D.slots.find(s=>!s.gone&&s.b===b&&s.t===t&&s.st==='on_hold');
+ if(!slot){const cur=D.slots.filter(s=>!s.gone&&s.b===b&&s.t===t).length;setReq(b,t,cur+1,date);slot=D.slots.filter(s=>!s.gone&&s.b===b&&s.t===t&&s.st!=='occupied').pop()}
+ if(!slot)fail('تعذر إنشاء شاغر في الفرع والوظيفة الجديدة');fill(slot.id,emp,date,a.hire)}
 function setStatus(slot,st){const s=by(D.slots,slot);if(s.st==='occupied')fail('الوظيفة مشغولة — سجّل استقالة الأول');if(st!=='open'&&st!=='on_hold')fail('حالة غير صحيحة');
  let c=cyOpen(slot);if(!c){openCycle(slot,'new',today());c=cyOpen(slot)}
  if(s.st==='on_hold'&&c.holdSince){c.hold+=days(c.holdSince,today());c.holdSince=null}if(st==='on_hold'&&s.st!=='on_hold'){c.before=s.st;c.holdSince=today()}s.st=st}
@@ -100,6 +105,7 @@ function draw(){const items=scope?navScoped:nav,ar=scope?by(D.areas,scope):null;
  const bk2=$('[data-back2]');if(bk2)bk2.onclick=back;bind()}
 const badge=s=>`<span class="b ${s}">${ST[s]||(s==='active'?'نشط':'مستقيل')}</span>`;
 const scopeBranches=()=>D.branches.filter(b=>b.active&&(!scope||b.area===scope));
+const allBranchOpts=sel=>D.branches.filter(b=>b.active).map(b=>`<option value="${b.id}" ${sel==b.id?'selected':''}>${esc(b.name)}</option>`).join('');
 const brOpts=(sel,all)=>(all!==undefined?`<option value="">${all}</option>`:'')+scopeBranches().map(b=>`<option value="${b.id}" ${sel==b.id?'selected':''}>${esc(b.name)}</option>`).join('');
 const tOpts=(sel,all)=>(all!==undefined?`<option value="">${all}</option>`:'')+D.titles.map(t=>`<option value="${t.id}" ${sel==t.id?'selected':''}>${esc(t.name)}</option>`).join('');
 function empRows(all){const q=flt.q.toLowerCase();
@@ -107,7 +113,7 @@ function empRows(all){const q=flt.q.toLowerCase();
  if(all)return list;
  return list.filter(r=>(!flt.b||r.a.b==flt.b)&&(!flt.st||(flt.st==='active')===r.act)&&(!q||(r.e.name+r.e.code+(r.e.phone||'')).toLowerCase().includes(q)))}
 function empTable(rows,mgr=true){if(!rows.length)return'<div class="empty">لا يوجد موظفون.</div>';
- return`<table><thead><tr><th>الكود</th>${mgr?'<th>مدير المنطقة</th>':''}<th>الاسم</th><th>الفرع</th><th>الوظيفة</th><th>تاريخ التعيين</th><th>الحالة</th><th>تاريخ الاستقالة</th><th>وقت التعيين</th><th></th></tr></thead><tbody>${rows.map(({e,a,act})=>{const c=!act?D.cy.find(c=>c.prev===a.id):null;return`<tr><td>${esc(e.code)}</td>${mgr?`<td>${esc(areaOf(a.b).manager||'—')}</td>`:''}<td><b>${esc(e.name)}</b> <small style="color:#6e6e6e">${by(D.slots,a.slot).code}</small></td><td>${esc(by(D.branches,a.b).name)}</td><td>${esc(by(D.titles,a.t).name)}</td><td>${a.hire}</td><td>${badge(act?'active':'resigned')}</td><td>${a.end||'—'}</td><td>${c?`<span class="${elapsed(c)>c.target?'red':''}">${elapsed(c)} يوم${c.close?'':' (جارٍ)'}</span>`:'—'}</td><td>${act?`<button class="sm dg" data-rs="${e.id}">استقالة</button>`:`<button class="sm" data-rh="${e.id}">إعادة تعيين</button>`}</td></tr>`}).join('')}</tbody></table>`}
+ return`<table><thead><tr><th>الكود</th>${mgr?'<th>مدير المنطقة</th>':''}<th>الاسم</th><th>الفرع</th><th>الوظيفة</th><th>تاريخ التعيين</th><th>الحالة</th><th>تاريخ الاستقالة</th><th>وقت التعيين</th><th></th></tr></thead><tbody>${rows.map(({e,a,act})=>{const c=!act?D.cy.find(c=>c.prev===a.id):null;return`<tr><td>${esc(e.code)}</td>${mgr?`<td>${esc(areaOf(a.b).manager||'—')}</td>`:''}<td><b>${esc(e.name)}</b> <small style="color:#6e6e6e">${by(D.slots,a.slot).code}</small></td><td>${esc(by(D.branches,a.b).name)}</td><td>${esc(by(D.titles,a.t).name)}</td><td>${a.hire}</td><td>${badge(act?'active':'resigned')}</td><td>${a.end||'—'}</td><td>${c?`<span class="${elapsed(c)>c.target?'red':''}">${elapsed(c)} يوم${c.close?'':' (جارٍ)'}</span>`:'—'}</td><td style="white-space:nowrap">${act?`<button class="sm" data-tr="${e.id}">تعديل الفرع/الوظيفة</button> <button class="sm dg" data-rs="${e.id}">استقالة</button>`:`<button class="sm" data-rh="${e.id}">إعادة تعيين</button>`}</td></tr>`}).join('')}</tbody></table>`}
 function dash(){const k=stats(scope||0),ar=scope?by(D.areas,scope):null;const kp=(l,v,c='')=>`<div class="card kpi ${c}"><small>${l}</small><b class="${c==='r'?'red':''}">${v}</b></div>`;
  const kpis=`<div class="grid">${kp('العمالة الفعلية',k.act,'d')}${kp('العمالة المطلوبة',k.req)}${kp('إجمالي العجز',k.gap,'r')}${kp('الشواغر المفتوحة',k.open,'r')}${kp('إجمالي المعيّنين',k.hired)}${kp('وظائف معلّقة (Hold)',k.hold)}${kp('نسبة الإشغال',k.fill+'%')}${kp('متوسط وقت التعيين (يوم)',k.avg,'d')}${kp('شواغر متأخرة',k.overdue,'r')}</div>`;
  if(ar){const rows=empRows(true);return`<h1>${esc(ar.name)}</h1>${kpis}<div class="card"><div class="ch"><h2>كل موظفي المنطقة (${rows.length})</h2></div><div class="tw">${empTable(rows,false)}</div></div>`}
@@ -138,6 +144,7 @@ function bind(){const $$=(s,f)=>document.querySelectorAll(s).forEach(f);const on
  on('#addE',()=>addEmp());
  $$('[data-a]',c=>c.onclick=()=>{scope=+c.dataset.a;page='dash';flt={q:'',b:'',st:''};draw()});
  $$('[data-rs]',b=>b.onclick=()=>modal('تسجيل استقالة',F('d','تاريخ الاستقالة',today(),'date')+F('r','السبب')+'<div class="note">سيُفتح الشاغر تلقائيًا ويبدأ عدّاد وقت التعيين من تاريخ الاستقالة.</div>',0,g=>resign(+b.dataset.rs,g('d'),g('r'))));
+ $$('[data-tr]',b=>b.onclick=()=>{const a=empAs(+b.dataset.tr);if(!a)return alert('الموظف غير نشط');modal('تعديل الفرع والوظيفة',S('b','الفرع',allBranchOpts(a.b))+S('t','الوظيفة',tOpts(a.t))+F('d','تاريخ السريان',today(),'date')+F('r','سبب النقل')+'<div class="note">لو مفيش شاغر متاح في الفرع والوظيفة الجديدة، هيتعمل شاغر جديد تلقائيًا ويزيد المطلوب بواحد. الشاغر القديم يرجع شاغر.</div>',0,g=>transfer(+b.dataset.tr,+g('b'),+g('t'),g('d'),g('r'))) });
  $$('[data-rh]',b=>b.onclick=()=>{const a=lastAs(+b.dataset.rh);modal('إعادة تعيين',S('b','الفرع',brOpts(a.b))+S('t','الوظيفة',tOpts(a.t))+F('d','تاريخ التعيين',today(),'date'),0,g=>{const sl=D.slots.find(s=>s.b==g('b')&&s.t==g('t')&&!s.gone&&s.st!=='occupied');if(!sl)fail('لا يوجد شاغر مفتوح');fill(sl.id,+b.dataset.rh,g('d'),g('d'))})});
  on('#setR',()=>reqM());$$('[data-er]',b=>b.onclick=()=>{const[x,y]=b.dataset.er.split('|').map(Number);reqM(x,y)});
  $$('[data-sst]',el=>el.onchange=()=>{const s=by(D.slots,+el.dataset.sst),v=el.value;if(v===s.st)return;

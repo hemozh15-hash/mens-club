@@ -93,7 +93,7 @@ function stats(areaId){const bs=D.branches.filter(b=>b.active&&(!areaId||b.area=
  const ttf=D.cy.filter(c=>c.close&&c.fill&&c.type!=='new'&&bs.includes(by(D.slots,c.slot).b)).map(elapsed);
  const hold=sl.filter(s=>s.st==='on_hold').length;const opn=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');return{req,act,gap:Math.max(0,req-act-hold),open:opn.length,hold,resg,hired:D.as.filter(a=>a.start===a.hire&&bs.includes(a.b)).length,avg:ttf.length?(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):'—',overdue:opn.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,fill:req?Math.round(act/req*100):0}}
 // ---- ui
-let page='dash',tab='areas',flt={q:'',b:'',st:''},scope=0,prof=0;
+let page='dash',tab='areas',flt={q:'',b:'',st:''},scope=0,prof=0,ptab='chg';
 const nav=[['dash','لوحة المتابعة'],['emps','الموظفون'],['plan','القوى العاملة'],['vac','الشواغر والتوظيف'],['set','الإعدادات']];
 const navScoped=[['dash','داش بورد'],['emps','الموظفون'],['plan','القوى العاملة'],['vac','الشواغر']];
 function draw(){const items=scope?navScoped:nav,ar=scope?by(D.areas,scope):null;
@@ -135,9 +135,7 @@ function profile(eid){const e=by(D.emps,eid);if(!e){prof=0;return emps()}const c
  const tlRows=tl.length?`<table><thead><tr><th>التاريخ</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody>${tl.map(x=>{let d;if(x.type==='transfer'||x.type==='promotion')d='من '+bn(x.fromB)+' / '+tn(x.fromT)+' إلى '+bn(x.b)+' / '+tn(x.t)+(x.reason?' — '+esc(x.reason):'');else if(x.type==='penalty')d=[x.title,x.reason,x.action].filter(Boolean).map(esc).join(' — ');else if(x.type==='resignation')d='الفرع: '+bn(x.b)+' / '+tn(x.t)+(x.reason?' — '+esc(x.reason):'');else d=bn(x.b)+' / '+tn(x.t);return`<tr><td>${x.date||'—'}</td><td><span class="b" style="background:${EVC[x.type]||'#6b7280'};color:#fff">${EVL[x.type]||x.type}</span></td><td>${d}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">لا يوجد سجل بعد.</div>';
  return`<div class="pfhead"><button class="sm" data-pb>→ رجوع للموظفين</button><div class="pfid"><h1 style="margin:0">${esc(e.name)}</h1><small>${esc(e.code)} · ${bn(cur&&cur.b)} · ${tn(cur&&cur.t)} ${badge(act?'active':'resigned')}</small></div><div class="pfacts">${act?`<button class="sm p" data-pr="${eid}">⬆ ترقية</button> <button class="sm" data-mv="${eid}">↔ نقل</button> `:''}<button class="sm" data-addpen="${eid}">+ جزاء</button></div></div>
  <div class="card"><div class="ch"><h2>1) المعلومات الأساسية</h2></div><div class="pfinfo">${kv}</div></div>
- <div class="card" style="margin-top:16px"><div class="ch"><h2>2) الترقيات والنقل</h2></div><div class="tw">${chRows}</div></div>
- <div class="card" style="margin-top:16px"><div class="ch"><h2>3) الجزاءات</h2></div><div class="tw">${pRows}</div></div>
- <div class="card" style="margin-top:16px"><div class="ch"><h2>4) السجل الزمني الكامل</h2></div><div class="tw">${tlRows}</div></div>`}
+ <div class="card" style="margin-top:16px"><div class="tabs" style="padding:14px 16px 0;margin-bottom:0">${[['chg','2) الترقيات والنقل'],['pen','3) الجزاءات'],['tl','4) السجل الزمني']].map(([k,l])=>`<button class="${ptab===k?'on':''}" data-pt="${k}">${l}</button>`).join('')}</div><div class="tw">${ptab==='pen'?pRows:ptab==='tl'?tlRows:chRows}</div></div>`}
 function dash(){const k=stats(scope||0),ar=scope?by(D.areas,scope):null;const kp=(l,v,c='')=>`<div class="card kpi ${c}"><small>${l}</small><b class="${c==='r'?'red':''}">${v}</b></div>`;
  const kpis=`<div class="grid">${kp('العمالة الفعلية',k.act,'d')}${kp('العمالة المطلوبة',k.req)}${kp('إجمالي العجز',k.gap,'r')}${kp('الشواغر المفتوحة',k.open,'r')}${kp('إجمالي المعيّنين',k.hired)}${kp('وظائف معلّقة (Hold)',k.hold)}${kp('نسبة الإشغال',k.fill+'%')}${kp('متوسط وقت التعيين (يوم)',k.avg,'d')}${kp('شواغر متأخرة',k.overdue,'r')}</div>`;
  if(ar){const rows=empRows(true);return`<h1>${esc(ar.name)}</h1>${kpis}<div class="card"><div class="ch"><h2>كل موظفي المنطقة (${rows.length})</h2></div><div class="tw">${empTable(rows,false)}</div></div>`}
@@ -176,8 +174,9 @@ function bind(){const $$=(s,f)=>document.querySelectorAll(s).forEach(f);const on
   if(v==='open'&&s.st==='occupied'){el.value=s.st;const a=slotAs(s.id);if(!a){alert('مفيش موظف على الشاغر ده');return}modal('استقالة الموظف',F('d','تاريخ الاستقالة',today(),'date')+F('r','السبب'),0,g=>resign(a.emp,g('d'),g('r')));return}
   try{setStatus(s.id,v);save();draw()}catch(e){alert(e.message);draw()}});
  $$('[data-hs]',b=>b.onclick=()=>{const s=by(D.slots,+b.dataset.hs);addEmp(s)});
- $$('[data-pf]',el=>el.onclick=ev=>{ev.stopPropagation();prof=+el.dataset.pf;draw()});
- $$('[data-pb]',b=>b.onclick=()=>{prof=0;draw()});
+ $$('[data-pf]',el=>el.onclick=ev=>{ev.stopPropagation();prof=+el.dataset.pf;ptab='chg';draw()});
+ $$('[data-pb]',b=>b.onclick=()=>{prof=0;ptab='chg';draw()});
+ $$('[data-pt]',b=>b.onclick=()=>{ptab=b.dataset.pt;draw()});
  $$('[data-pr]',b=>b.onclick=()=>{const a=empAs(+b.dataset.pr);if(!a)return;modal('ترقية الموظف',S('t','الوظيفة الجديدة',tOpts(a.t))+F('d','تاريخ السريان',today(),'date')+F('r','السبب'),0,g=>{const t=+g('t');if(!t)fail('اختر الوظيفة');if(t===a.t)fail('نفس الوظيفة');transfer(+b.dataset.pr,a.b,t,g('d'),g('r')||'ترقية')})});
  $$('[data-mv]',b=>b.onclick=()=>{const a=empAs(+b.dataset.mv);if(!a)return;modal('نقل الموظف',S('b','الفرع الجديد',allBranchOpts(a.b))+F('d','تاريخ السريان',today(),'date')+F('r','السبب'),0,g=>{const bb=+g('b');if(!bb)fail('اختر الفرع');if(bb===a.b)fail('نفس الفرع');transfer(+b.dataset.mv,bb,a.t,g('d'),g('r')||'نقل')})});
  $$('[data-addpen]',b=>b.onclick=()=>addPenalty(+b.dataset.addpen));

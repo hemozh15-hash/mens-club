@@ -111,7 +111,7 @@ function stats(areaId){const bs=D.branches.filter(b=>b.active&&(!areaId||b.area=
  const req=Object.entries(D.plan).filter(([k])=>bs.includes(+k.split('|')[0])).reduce((a,[,n])=>a+n,0);const act=sl.filter(s=>s.st==='occupied').length;
  const resg=D.as.filter(a=>a.end&&bs.includes(a.b)&&!D.as.some(x=>x.emp===a.emp&&!x.end)).length;
  const ttf=D.cy.filter(c=>c.close&&c.fill&&c.type!=='new'&&bs.includes(by(D.slots,c.slot).b)).map(elapsed);
- const hold=sl.filter(s=>s.st==='on_hold').length;const opn=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');return{req,act,gap:Math.max(0,req-act-hold),open:opn.length,hold,resg,hired:D.as.filter(a=>a.start===a.hire&&bs.includes(a.b)).length,avg:ttf.length?(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):'—',overdue:opn.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,fill:req?Math.round(act/req*100):0}}
+ const hold=sl.filter(s=>s.st==='on_hold').length;const opn=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');return{req,act,gap:Math.max(0,req-act-hold),open:opn.length,hold,resg,hired:D.as.filter(a=>a.start===a.hire&&bs.includes(a.b)).length,avg:ttf.length?(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):'—',overdue:opn.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,fill:(req-hold)>0?Math.round(act/(req-hold)*100):0}}
 // ---- ui
 let page='dash',tab='areas',flt={q:'',b:'',st:''},scope=0,prof=0,ptab='info',kpi='';
 const nav=[['dash','لوحة المتابعة'],['emps','الموظفون'],['plan','القوى العاملة'],['vac','الشواغر والتوظيف'],['set','الإعدادات']];
@@ -163,7 +163,7 @@ const KPI_META={
  req:{l:'العمالة المطلوبة',i:'🎯',tone:'blue',d:'إجمالي العدد المطلوب في خطة القوى العاملة'},
  open:{l:'الشواغر المفتوحة',i:'🚪',tone:'red',d:'وظائف بدون موظف ومش معلّقة (استقالة أو شاغر جديد)'},
  hold:{l:'وظائف معلّقة (Hold)',i:'⏸️',tone:'amber',d:'وظائف متوقفة مؤقتًا ومستبعدة من حساب النواقص'},
- fill:{l:'نسبة الإشغال',i:'📊',tone:'teal',d:'نسبة العمالة الفعلية من العمالة المطلوبة'},
+ fill:{l:'نسبة الإشغال',i:'📊',tone:'teal',d:'الفعلي ÷ (المطلوب − Hold) — الـHold مستبعد من المقام'},
  avg:{l:'متوسط وقت التعيين',i:'⏱️',tone:'violet',d:'متوسط الأيام من فتح الشاغر لحد تعيينه'},
  overdue:{l:'شواغر متأخرة',i:'⚠️',tone:'red',d:'شواغر مفتوحة تخطّت المدة المستهدفة للتعيين'},
  geo:{l:'المناطق / الفروع',i:'🗺️',tone:'slate',d:'عدد المناطق وعدد الفروع التابعة لها'}
@@ -173,7 +173,7 @@ function fillCls(v){if(v===null||v===undefined||v==='-'||v==='')return'';const n
 function fillTone(v){return fillCls(v)||'teal'}
 function wfCalc(sl,req){const act=sl.filter(s=>s.st==='occupied').length,hold=sl.filter(s=>s.st==='on_hold').length,open=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');
  const ttf=D.cy.filter(c=>c.close&&c.fill&&c.type!=='new'&&sl.some(s=>s.id===c.slot)).map(elapsed);
- return{req,act,hold,open:open.length,gap:Math.max(0,req-act-hold),overdue:open.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,avg:ttf.length?+(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):null,fill:req?Math.round(act/req*100):0}}
+ return{req,act,hold,open:open.length,gap:Math.max(0,req-act-hold),overdue:open.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,avg:ttf.length?+(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):null,fill:(req-hold)>0?Math.round(act/(req-hold)*100):0}}
 function titleStat(tid){const bs=scopeBranches().map(b=>b.id),sl=D.slots.filter(s=>!s.gone&&bs.includes(s.b)&&s.t===tid);
  const req=Object.keys(D.plan).filter(k=>{const x=k.split('|').map(Number);return bs.includes(x[0])&&x[1]===tid}).reduce((a,k)=>a+(+D.plan[k]||0),0);return wfCalc(sl,req)}
 function branchStat(bid){const sl=D.slots.filter(s=>!s.gone&&s.b===bid),req=Object.keys(D.plan).filter(k=>+k.split('|')[0]===bid).reduce((a,k)=>a+(+D.plan[k]||0),0);return wfCalc(sl,req)}

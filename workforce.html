@@ -111,7 +111,7 @@ function stats(areaId){const bs=D.branches.filter(b=>b.active&&(!areaId||b.area=
  const req=Object.entries(D.plan).filter(([k])=>bs.includes(+k.split('|')[0])).reduce((a,[,n])=>a+n,0);const act=sl.filter(s=>s.st==='occupied').length;
  const resg=D.as.filter(a=>a.end&&bs.includes(a.b)&&!D.as.some(x=>x.emp===a.emp&&!x.end)).length;
  const ttf=D.cy.filter(c=>c.close&&c.fill&&c.type!=='new'&&bs.includes(by(D.slots,c.slot).b)).map(elapsed);
- const hold=sl.filter(s=>s.st==='on_hold').length;const opn=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');return{req,act,gap:Math.max(0,req-act-hold),open:opn.length,hold,resg,hired:D.as.filter(a=>a.start===a.hire&&bs.includes(a.b)).length,avg:ttf.length?(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):'—',overdue:opn.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,fill:(req-hold)>0?Math.round(act/(req-hold)*100):0}}
+ const hold=sl.filter(s=>s.st==='on_hold').length;const opn=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');return{req,act,gap:Math.max(0,req-act-hold),open:opn.length,hold,resg,hired:D.as.filter(a=>a.start===a.hire&&bs.includes(a.b)).length,avg:ttf.length?(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):'—',overdue:opn.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,fill:(req-hold)>0?Math.round(act/(req-hold)*100):0,gp:(req-hold)>0?Math.round(Math.max(0,req-act-hold)/(req-hold)*100):0}}
 // ---- ui
 let page='dash',tab='areas',flt={q:'',b:'',st:''},scope=0,prof=0,ptab='info',kpi='';
 const nav=[['dash','لوحة المتابعة'],['emps','الموظفون'],['plan','القوى العاملة'],['vac','الشواغر والتوظيف'],['set','الإعدادات']];
@@ -166,28 +166,31 @@ const KPI_META={
  fill:{l:'نسبة الإشغال',i:'📊',tone:'teal',d:'الفعلي ÷ (المطلوب − Hold) — الـHold مستبعد من المقام'},
  avg:{l:'متوسط وقت التعيين',i:'⏱️',tone:'violet',d:'متوسط الأيام من فتح الشاغر لحد تعيينه'},
  overdue:{l:'شواغر متأخرة',i:'⚠️',tone:'red',d:'شواغر مفتوحة تخطّت المدة المستهدفة للتعيين'},
- geo:{l:'المناطق / الفروع',i:'🗺️',tone:'slate',d:'عدد المناطق وعدد الفروع التابعة لها'}
+ geo:{l:'المناطق / الفروع',i:'🗺️',tone:'slate',d:'عدد المناطق وعدد الفروع التابعة لها'},
+ full:{l:'فروع مكتملة',i:'✅',tone:'green',d:'فروع مفيش فيها شواغر مفتوحة ولا Hold — مكتملة 100%'},
+ gp:{l:'نسبة العجز',i:'📉',tone:'red',d:'العجز ÷ (المطلوب − Hold) — مكمّلة لنسبة الإشغال'}
 };
 const KPI_TONE={blue:['#1d4ed8','#eff6ff'],green:['#15803d','#f0fdf4'],red:['#d71920','#fff1f2'],amber:['#b45309','#fffbeb'],teal:['#0f766e','#f0fdfa'],violet:['#6d28d9','#f5f3ff'],slate:['#475569','#f1f5f9']};
 function fillCls(v){if(v===null||v===undefined||v==='-'||v==='')return'';const n=+v;return n>95?'green':n>=90?'blue':'red'}
 function fillTone(v){return fillCls(v)||'teal'}
+function gpCls(v){if(v===null||v===undefined||v==='-')return'';const n=+v;return n<=5?'green':n<=10?'blue':'red'}
 function wfCalc(sl,req){const act=sl.filter(s=>s.st==='occupied').length,hold=sl.filter(s=>s.st==='on_hold').length,open=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');
  const ttf=D.cy.filter(c=>c.close&&c.fill&&c.type!=='new'&&sl.some(s=>s.id===c.slot)).map(elapsed);
- return{req,act,hold,open:open.length,gap:Math.max(0,req-act-hold),overdue:open.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,avg:ttf.length?+(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):null,fill:(req-hold)>0?Math.round(act/(req-hold)*100):0}}
+ return{req,act,hold,open:open.length,gap:Math.max(0,req-act-hold),overdue:open.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,avg:ttf.length?+(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):null,fill:(req-hold)>0?Math.round(act/(req-hold)*100):0,gp:(req-hold)>0?Math.round(Math.max(0,req-act-hold)/(req-hold)*100):0}}
 function titleStat(tid){const bs=scopeBranches().map(b=>b.id),sl=D.slots.filter(s=>!s.gone&&bs.includes(s.b)&&s.t===tid);
  const req=Object.keys(D.plan).filter(k=>{const x=k.split('|').map(Number);return bs.includes(x[0])&&x[1]===tid}).reduce((a,k)=>a+(+D.plan[k]||0),0);return wfCalc(sl,req)}
 function branchStat(bid){const sl=D.slots.filter(s=>!s.gone&&s.b===bid),req=Object.keys(D.plan).filter(k=>+k.split('|')[0]===bid).reduce((a,k)=>a+(+D.plan[k]||0),0);return wfCalc(sl,req)}
 function branchTitle(bid,tid){const sl=D.slots.filter(s=>!s.gone&&s.b===bid&&s.t===tid);return wfCalc(sl,+D.plan[bid+'|'+tid]||0)}
 function kView(key,k,ar){const m=KPI_META[key],bs=scopeBranches(),tc=KPI_TONE[m.tone];
- const show=v=>v===null||v===undefined||v==='-'?'-':(key==='fill'?v+'%':v);
- const cls=v=>key==='fill'?fillCls(v):(key==='open'||key==='overdue')?(!v?'z':'red'):key==='hold'?(!v?'z':'amber'):(!v?'z':'');
- const numCls=v=>key==='fill'?'fill-'+fillCls(v):'';
+ const show=v=>v===null||v===undefined||v==='-'?'-':((key==='fill'||key==='gp')?v+'%':v);
+ const cls=v=>key==='fill'?fillCls(v):key==='gp'?gpCls(v):(key==='open'||key==='overdue')?(!v?'z':'red'):key==='hold'?(!v?'z':'amber'):(!v?'z':'');
+ const numCls=v=>key==='fill'?'fill-'+fillCls(v):key==='gp'?'fill-'+gpCls(v):'';
  const tcards=D.titles.map(t=>{const s=titleStat(t.id),miss=Math.max(0,s.req-s.act);const brk=(s.open||s.hold)?`<div class="sub brk">${s.open} شاغر مفتوح${s.hold?` + <b class="hh">${s.hold} Hold</b>`:''}</div>`:'';return`<div class="tcard" style="--kc:${tc[0]}"><small>${esc(t.name)}</small><b class="${numCls(s[key])}">${show(s[key])}</b><div class="sub">مطلوب <em>${s.req}</em> · فعلي <em>${s.act}</em> · ناقص <em class="${miss?'red':''}">${miss}</em></div>${brk}</div>`}).join('');
  const rows=bs.map(b=>({b,s:branchStat(b.id)}));
- rows.sort((a,b)=>key==='fill'?(a.s[key]-b.s[key]):((b.s[key]??-1)-(a.s[key]??-1)));
+ rows.sort((a,b)=>key==='fill'||key==='gp'?(a.s[key]-b.s[key]):((b.s[key]??-1)-(a.s[key]??-1)));
  const body=rows.length?rows.map(({b})=>{const cells=D.titles.map(t=>{const s=branchTitle(b.id,t.id);return`<td class="n"><span class="badge-n ${cls(s[key])}">${show(s[key])}</span></td>`}).join('');const sb=branchStat(b.id);return`<tr><td><b>${esc(b.name)}</b></td>${cells}<td class="n"><b>${show(sb[key])}</b></td></tr>`}).join(''):`<tr><td colspan="${D.titles.length+2}"><div class="empty">لا توجد بيانات في النطاق الحالي.</div></td></tr>`;
  const trow=rows.length?`<tr><th>الإجمالي</th>${D.titles.map(t=>`<th class="n ${numCls(titleStat(t.id)[key])}">${show(titleStat(t.id)[key])}</th>`).join('')}<th class="n ${numCls(k[key])}">${show(k[key])}</th></tr>`:'';
- return`<div class="khead" style="--kc:${tc[0]};--kb:${tc[1]}"><button class="sm" data-kb>→ رجوع</button><span class="kicon">${m.i}</span><div class="kt"><h1>${m.l}</h1><div class="ksub">${m.d} · ${ar?'منطقة '+esc(ar.name):'كل الشركة'}</div></div><div class="ktot ${numCls(k[key])}">${show(k[key])}<small>${key==='fill'?'نسبة %':key==='avg'?'متوسط الأيام':'الإجمالي'}</small></div></div><div class="tcards">${tcards}</div><div class="card"><div class="ch"><h2>التفاصيل حسب الفرع والوظيفة</h2></div><div class="tw"><table><thead><tr><th>الفرع</th>${D.titles.map(t=>`<th class="n">${esc(t.name)}</th>`).join('')}<th class="n">الإجمالي</th></tr></thead><tbody>${body}${trow}</tbody></table></div></div>`}
+ return`<div class="khead" style="--kc:${tc[0]};--kb:${tc[1]}"><button class="sm" data-kb>→ رجوع</button><span class="kicon">${m.i}</span><div class="kt"><h1>${m.l}</h1><div class="ksub">${m.d} · ${ar?'منطقة '+esc(ar.name):'كل الشركة'}</div></div><div class="ktot ${numCls(k[key])}">${show(k[key])}<small>${key==='fill'||key==='gp'?'نسبة %':key==='avg'?'متوسط الأيام':'الإجمالي'}</small></div></div><div class="tcards">${tcards}</div><div class="card"><div class="ch"><h2>التفاصيل حسب الفرع والوظيفة</h2></div><div class="tw"><table><thead><tr><th>الفرع</th>${D.titles.map(t=>`<th class="n">${esc(t.name)}</th>`).join('')}<th class="n">الإجمالي</th></tr></thead><tbody>${body}${trow}</tbody></table></div></div>`}
 function geoView(ar){const tc=KPI_TONE.slate;
  const list=(ar?[ar]:D.areas).map(a=>{const bs=D.branches.filter(b=>b.area===a.id),s=stats(a.id);return{a,n:bs.length,s}});
  const tot=list.reduce((x,r)=>({bs:x.bs+r.n,req:x.req+r.s.req,act:x.act+r.s.act,open:x.open+r.s.open,hold:x.hold+r.s.hold}),{bs:0,req:0,act:0,open:0,hold:0});
@@ -200,12 +203,22 @@ function geoView(ar){const tc=KPI_TONE.slate;
  <div class="tcards"><div class="tcard" style="--kc:${tc[0]}"><small>عدد المناطق</small><b>${list.length}</b><div class="sub">منطقة معتمدة</div></div><div class="tcard" style="--kc:${tc[0]}"><small>عدد الفروع</small><b>${tot.bs}</b><div class="sub">إجمالي الفروع</div></div><div class="tcard" style="--kc:${tc[0]}"><small>متوسط الفروع / منطقة</small><b>${list.length?(tot.bs/list.length).toFixed(1):0}</b><div class="sub">فرع لكل منطقة</div></div></div>
  <div class="card"><div class="ch"><h2>المناطق وعدد فروع كل منطقة</h2></div><div class="tw"><table><thead><tr><th>المنطقة</th><th>مدير المنطقة</th><th class="n">عدد الفروع</th><th class="n">المطلوب</th><th class="n">الفعلي</th><th class="n">شواغر مفتوحة</th><th class="n">Hold</th></tr></thead><tbody>${rows}${trow}</tbody></table></div></div>
  <div class="card"><div class="ch"><h2>الفروع (${brs.length})</h2></div><div class="tw"><table><thead><tr><th>المنطقة</th><th>الفرع</th><th class="n">المطلوب</th><th class="n">الفعلي</th><th class="n">شواغر مفتوحة</th><th class="n">Hold</th></tr></thead><tbody>${brRows}</tbody></table></div></div>`}
+function fullView(ar){const tc=KPI_TONE.green,bs=scopeBranches();
+ const rows=bs.map(b=>{const s=branchStat(b.id);return{b,s,ok:(s.open===0&&s.hold===0)}}).sort((x,y)=>(x.ok===y.ok?0:(x.ok?-1:1))||String(x.b.name).localeCompare(String(y.b.name),'ar'));
+ const done=rows.filter(r=>r.ok).length,n=rows.length,pct=n?Math.round(done/n*100):0;
+ const areaName=id=>{const a=by(D.areas,id);return a?a.name:'—'};
+ const body=rows.map(({b,s,ok})=>`<tr><td><b>${esc(b.name)}</b></td><td>${esc(areaName(b.area))}</td><td class="n">${s.req}</td><td class="n">${s.act}</td><td class="n"><span class="badge-n ${s.open?'red':'z'}">${s.open}</span></td><td class="n"><span class="badge-n ${s.hold?'amber':'z'}">${s.hold}</span></td><td class="n">${ok?'<span class="badge-n green">مكتمل</span>':'<span class="badge-n red">ناقص</span>'}</td></tr>`).join('');
+ return`<div class="khead" style="--kc:${tc[0]};--kb:${tc[1]}"><button class="sm" data-kb>→ رجوع</button><span class="kicon">${KPI_META.full.i}</span><div class="kt"><h1>${KPI_META.full.l}</h1><div class="ksub">${KPI_META.full.d} · ${ar?'منطقة '+esc(ar.name):'كل الشركة'}</div></div><div class="ktot fill-green">${done} / ${n}<small>فرع مكتمل</small></div></div>
+ <div class="tcards"><div class="tcard" style="--kc:${tc[0]}"><small>فروع مكتملة</small><b class="fill-green">${done}</b><div class="sub">مفيش شواغر ولا Hold</div></div><div class="tcard" style="--kc:#d71920"><small>فروع ناقصة</small><b class="fill-red">${n-done}</b><div class="sub">فيها شاغر مفتوح أو Hold</div></div><div class="tcard" style="--kc:${tc[0]}"><small>نسبة الفروع المكتملة</small><b>${pct}%</b><div class="sub">${done} من ${n} فرع</div></div></div>
+ <div class="card"><div class="ch"><h2>حالة كل فرع (${n})</h2></div><div class="tw"><table><thead><tr><th>الفرع</th><th>المنطقة</th><th class="n">المطلوب</th><th class="n">الفعلي</th><th class="n">شواغر مفتوحة</th><th class="n">Hold</th><th class="n">الحالة</th></tr></thead><tbody>${body}</tbody></table></div></div>`}
 function dash(){const k=stats(scope||0),ar=scope?by(D.areas,scope):null;
  if(kpi==='geo')return geoView(ar);
+ if(kpi==='full')return fullView(ar);
  if(kpi&&KPI_META[kpi])return kView(kpi,k,ar);
  const kp=(key,label,val,icon,tone,suf='')=>`<button class="kpi t-${tone}" data-k="${key}"><span class="ki">${icon}</span><small>${label}</small><b>${val}${suf}</b><span class="kf"><span>عرض التفاصيل</span><i>‹</i></span></button>`;
  const geoA=ar?1:D.areas.length,geoB=ar?D.branches.filter(b=>b.area===ar.id).length:D.branches.length;
- const kpis=`<div class="kgrid">${kp('geo','المناطق / الفروع',geoA+' / '+geoB,'🗺️','slate')}${kp('req','العمالة المطلوبة',k.req,'🎯','blue')}${kp('act','العمالة الفعلية',k.act,'👥','green')}${kp('open','الشواغر المفتوحة',k.open,'🚪','red')}${kp('fill','نسبة الإشغال',k.fill,'📊',fillTone(k.fill),'%')}${kp('hold','وظائف معلّقة (Hold)',k.hold,'⏸️','amber')}${kp('overdue','شواغر متأخرة',k.overdue,'⚠️','red')}${kp('avg','متوسط وقت التعيين (يوم)',k.avg,'⏱️','violet')}</div>`;
+ const bn=scopeBranches(),fullN=bn.filter(b=>!D.slots.some(s=>!s.gone&&s.b===b.id&&s.st!=='occupied')).length;
+ const kpis=`<div class="kgrid">${kp('geo','المناطق / الفروع',geoA+' / '+geoB,'🗺️','slate')}${kp('req','العمالة المطلوبة',k.req,'🎯','blue')}${kp('act','العمالة الفعلية',k.act,'👥','green')}${kp('open','الشواغر المفتوحة',k.open,'🚪','red')}${kp('fill','نسبة الإشغال',k.fill,'📊',fillTone(k.fill),'%')}${kp('hold','وظائف معلّقة (Hold)',k.hold,'⏸️','amber')}${kp('overdue','شواغر متأخرة',k.overdue,'⚠️','red')}${kp('avg','متوسط وقت التعيين (يوم)',k.avg,'⏱️','violet')}${kp('full','فروع مكتملة',fullN+' / '+bn.length,'✅',fullN===bn.length?'green':'slate')}${kp('gp','نسبة العجز',k.gp,'📉',gpCls(k.gp)||'red','%')}</div>`;
  if(ar){const rows=empRows(true);return`<h1>${esc(ar.name)}</h1>${kpis}<div class="card"><div class="ch"><h2>كل موظفي المنطقة (${rows.length})</h2></div><div class="tw">${empTable(rows,false)}</div></div>`}
  return`<h1>لوحة المتابعة</h1>${kpis}<div class="grid areas">${D.areas.map(a=>{const s=stats(a.id);return`<div class="card ac" data-a="${a.id}"><h3>${esc(a.manager||a.name)}</h3><small style="color:#6e6e6e">${a.manager?'المنطقة: '+esc(a.name):'مدير المنطقة: —'}</small><div class="st3"><div><b>${s.act}</b><span>فعلي</span></div><div><b>${s.req}</b><span>مطلوب</span></div><div><b class="fill-${fillCls(s.fill)}">${s.fill}%</b><span>نسبة الإشغال</span></div><div><b>${s.resg}</b><span>استقالات</span></div><div><b class="red">${s.open}</b><span>شواغر مفتوحة</span></div><div><b>${s.hold}</b><span>Hold</span></div></div></div>`}).join('')}</div>`}
 function emps(){if(prof)return profile(prof);const rows=empRows();
@@ -314,9 +327,9 @@ function exportXlsx(){
  for(const b of bs)for(const t of D.titles){const k=b.id+'|'+t.id;if(D.plan[k]===undefined)continue;
   const c=cnt(s=>s.b===b.id&&s.t===t.id),a=by(D.areas,b.area)||{name:''};
   planRows.push([a.name,b.name,t.name,D.plan[k],c.act,c.hold,c.open,Math.max(0,D.plan[k]-c.act-c.hold)])}
- const sm=[['المنطقة','مدير المنطقة','المطلوب','الفعلي','Hold','شاغر','العجز','نسبة الإشغال']];
- for(const a of D.areas){const s=stats(a.id);sm.push([a.name,a.manager||'',s.req,s.act,s.hold,s.open,s.gap,s.fill+'%'])}
- const tt=stats(0);sm.push(['الإجمالي','',tt.req,tt.act,tt.hold,tt.open,tt.gap,tt.fill+'%']);
+ const sm=[['المنطقة','مدير المنطقة','المطلوب','الفعلي','Hold','شاغر','العجز','نسبة الإشغال','نسبة العجز']];
+ for(const a of D.areas){const s=stats(a.id);sm.push([a.name,a.manager||'',s.req,s.act,s.hold,s.open,s.gap,s.fill+'%',s.gp+'%'])}
+ const tt=stats(0);sm.push(['الإجمالي','',tt.req,tt.act,tt.hold,tt.open,tt.gap,tt.fill+'%',tt.gp+'%']);
  const u8=xlsxBuild([{name:'البيانات',rows:dataRows},{name:'القوى العاملة',rows:planRows},{name:'ملخص المناطق',rows:sm}]);
  dlb(u8,'mensclub_workforce_'+today()+'.xlsx',XLSX_MIME)}
 // ---- قراءة xlsx

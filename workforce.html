@@ -9,6 +9,11 @@
 .main{display:block;padding:0}#v{max-width:1280px;margin:0 auto;padding:18px 24px}h1{font-size:20px;margin:0 0 14px;font-weight:800}h2{font-size:16px;margin:0}h3{margin:0 0 6px;font-size:15px;color:var(--red)}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.04)}.ch{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}.ch h2{flex:1}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.areas{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:14px}
+.kgrid{display:grid;gap:12px;grid-template-columns:repeat(15,minmax(0,1fr))}
+.kgrid>.kpi{grid-column:span 3;min-width:0}
+.kgrid>.kpi:nth-child(n+6){grid-column:span 5}
+@media(max-width:1100px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.kgrid>.kpi{grid-column:auto!important}}
+@media(max-width:700px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .red{color:var(--red)}
 .kpi{--kc:#1d4ed8;--kb:#eff6ff;position:relative;display:block;width:100%;text-align:right;font:inherit;color:var(--ink);padding:15px 16px 13px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;overflow:hidden;transition:transform .14s,box-shadow .14s,border-color .14s}
 .kpi:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--kc)}
@@ -201,7 +206,7 @@ function dash(){const k=stats(scope||0),ar=scope?by(D.areas,scope):null;
  if(kpi&&KPI_META[kpi])return kView(kpi,k,ar);
  const kp=(key,label,val,icon,tone,suf='')=>`<button class="kpi t-${tone}" data-k="${key}"><span class="ki">${icon}</span><small>${label}</small><b>${val}${suf}</b><span class="kf"><span>عرض التفاصيل</span><i>‹</i></span></button>`;
  const geoA=ar?1:D.areas.length,geoB=ar?D.branches.filter(b=>b.area===ar.id).length:D.branches.length;
- const kpis=`<div class="grid">${kp('act','العمالة الفعلية',k.act,'👥','green')}${kp('req','العمالة المطلوبة',k.req,'🎯','blue')}${kp('open','الشواغر المفتوحة',k.open,'🚪','red')}${kp('hold','وظائف معلّقة (Hold)',k.hold,'⏸️','amber')}${kp('fill','نسبة الإشغال',k.fill,'📊',fillTone(k.fill),'%')}${kp('avg','متوسط وقت التعيين (يوم)',k.avg,'⏱️','violet')}${kp('overdue','شواغر متأخرة',k.overdue,'⚠️','red')}${kp('geo','المناطق / الفروع',geoA+' / '+geoB,'🗺️','slate')}</div>`;
+ const kpis=`<div class="kgrid">${kp('geo','المناطق / الفروع',geoA+' / '+geoB,'🗺️','slate')}${kp('req','العمالة المطلوبة',k.req,'🎯','blue')}${kp('act','العمالة الفعلية',k.act,'👥','green')}${kp('open','الشواغر المفتوحة',k.open,'🚪','red')}${kp('fill','نسبة الإشغال',k.fill,'📊',fillTone(k.fill),'%')}${kp('hold','وظائف معلّقة (Hold)',k.hold,'⏸️','amber')}${kp('overdue','شواغر متأخرة',k.overdue,'⚠️','red')}${kp('avg','متوسط وقت التعيين (يوم)',k.avg,'⏱️','violet')}</div>`;
  if(ar){const rows=empRows(true);return`<h1>${esc(ar.name)}</h1>${kpis}<div class="card"><div class="ch"><h2>كل موظفي المنطقة (${rows.length})</h2></div><div class="tw">${empTable(rows,false)}</div></div>`}
  return`<h1>لوحة المتابعة</h1>${kpis}<div class="grid areas">${D.areas.map(a=>{const s=stats(a.id);return`<div class="card ac" data-a="${a.id}"><h3>${esc(a.manager||a.name)}</h3><small style="color:#6e6e6e">${a.manager?'المنطقة: '+esc(a.name):'مدير المنطقة: —'}</small><div class="st3"><div><b>${s.act}</b><span>فعلي</span></div><div><b>${s.req}</b><span>مطلوب</span></div><div><b class="fill-${fillCls(s.fill)}">${s.fill}%</b><span>نسبة الإشغال</span></div><div><b>${s.resg}</b><span>استقالات</span></div><div><b class="red">${s.open}</b><span>شواغر مفتوحة</span></div><div><b>${s.hold}</b><span>Hold</span></div></div></div>`}).join('')}</div>`}
 function emps(){if(prof)return profile(prof);const rows=empRows();

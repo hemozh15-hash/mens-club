@@ -1,0 +1,635 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"><title>MEN'S CLUB · HR</title>
+<style>
+:root{--red:#d71920;--red-d:#b31218;--ink:#16181d;--line:#e8e9ec;--mu:#6f7480;--bg:#f6f7f9;--grn:#1f8a4c;--shadow:0 1px 3px rgba(16,24,40,.05)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.sidebar{background:#fff;border-inline-end:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto;z-index:8}
+.brand{display:flex;align-items:center;gap:11px;padding:0 6px 16px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px;white-space:normal}
+.brand b{display:block;letter-spacing:1.3px;font-size:13.5px;color:var(--ink)}
+.brand b i{font-style:normal;color:var(--red)}
+.brand small{display:block;color:var(--red);letter-spacing:1.7px;font-size:9.5px;font-weight:800;margin-top:3px}
+.logo{width:44px;height:44px;background:#fff;border-radius:10px;overflow:hidden;margin:0;flex:none;border:1px solid var(--line)}
+.logo img{display:block;width:100%;height:100%;object-fit:contain}
+.nav-label{font-size:10px;letter-spacing:1.7px;color:#a0a5ae;padding:0 12px 8px;font-weight:800}
+.nav{display:grid;gap:3px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#4b5563;text-align:start;padding:10px 12px;border-radius:11px;font-size:13.5px;font-weight:700;transition:background .12s,color .12s}
+.nav button .ico{width:20px;text-align:center;font-size:14px;opacity:.8;flex:none}
+.nav button:hover{background:#fff1f2;color:var(--red-d);border-color:transparent}
+.nav button.on{background:var(--red);color:#fff;box-shadow:0 8px 18px rgba(215,25,32,.22)}
+.nav button.on .ico{opacity:1}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 10px 4px;color:#9aa0aa;font-size:11px;line-height:1.9;font-weight:600}
+.side-foot em{font-style:normal;color:var(--red);font-weight:800;letter-spacing:1px}
+.main{min-width:0}
+.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px;position:sticky;top:0;z-index:6}
+.crumb{font-size:12.5px;color:var(--mu);font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.crumb b{color:var(--ink);font-weight:800}
+.crumb .sep{color:#c7cbd2}
+.top-actions{display:flex;align-items:center;gap:9px}
+.pill{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:var(--mu);font-size:11.5px;font-weight:800;background:#fff;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill.red{border-color:#f6c8ca;background:#fff5f5;color:var(--red-d)}
+.user{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;color:#3f4450;white-space:nowrap}
+.avatar{width:35px;height:35px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:11.5px}
+.menu-btn{display:none;width:38px;height:38px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:16px;line-height:1;align-items:center;justify-content:center;padding:0}
+.ovl{display:none;position:fixed;inset:0;background:rgba(15,18,25,.45);z-index:7}
+.ovl.on{display:block}
+.content{max-width:1340px;margin:0 auto;padding:22px 24px 70px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.page-head .eyebrow{font-size:10.5px;letter-spacing:2.2px;color:var(--red);font-weight:800;margin-bottom:7px}
+.page-head h1{font-size:23px;margin:0;font-weight:800;line-height:1.25}
+.page-head .phead-sub{color:var(--mu);font-size:13px;font-weight:600;margin-top:5px}
+h1{font-size:20px;margin:0 0 14px;font-weight:800}
+h2{font-size:15.5px;margin:0;font-weight:800}
+h3{margin:0 0 6px;font-size:14.5px;color:var(--red);font-weight:800}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.grid>.card{margin-bottom:0}
+.ch{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ch h2{flex:1}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.areas{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:17px}
+.kgrid{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.kgrid>.kpi{min-width:0}
+@media(max-width:1180px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.red{color:var(--red)}
+.kpi{--kc:#1d4ed8;--kb:#eff6ff;position:relative;display:block;width:100%;text-align:right;font:inherit;color:var(--ink);padding:15px 16px 12px;border:1px solid var(--line);border-radius:15px;background:#fff;cursor:pointer;overflow:hidden;transition:transform .14s,box-shadow .14s,border-color .14s;box-shadow:var(--shadow)}
+.kpi:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--kc)}
+.kpi .ki{display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;border-radius:10px;background:var(--kb);font-size:15px;margin-bottom:8px}
+.kpi small{display:block;color:#6b7280;font-weight:800;font-size:11.5px}
+.kpi b{display:block;font-size:27px;line-height:1.1;margin-top:3px;color:var(--kc);font-weight:800}
+.kpi .kf{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;font-size:11px;color:#9aa3b2;font-weight:700}
+.kpi .kf i{font-style:normal;color:var(--kc);font-size:15px;line-height:1}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(16,24,40,.10);border-color:var(--kc)}
+.kpi:focus-visible{outline:3px solid rgba(215,25,32,.22);outline-offset:2px}
+.kpi.t-blue{--kc:#1d4ed8;--kb:#eff6ff}.kpi.t-green{--kc:#15803d;--kb:#f0fdf4}.kpi.t-red{--kc:#d71920;--kb:#fff1f2}.kpi.t-amber{--kc:#b45309;--kb:#fffbeb}.kpi.t-teal{--kc:#0f766e;--kb:#f0fdfa}.kpi.t-violet{--kc:#6d28d9;--kb:#f5f3ff}.kpi.t-slate{--kc:#475569;--kb:#f1f5f9}
+.ac{padding:16px 16px 14px;border-inline-start:4px solid var(--red);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.ac h3{margin:0 0 2px}.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.st3 b{display:block;font-size:20px}.st3 span{font-size:12px;color:var(--mu)}
+.ac:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(16,24,40,.09)}
+.scopebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--red);border-radius:12px;padding:10px 15px;margin-bottom:14px}.scopebar b{font-size:15px}.scopebar small{color:var(--mu);font-size:12.5px}
+.pfhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.pfid{margin-inline-end:auto}.pfid small{color:var(--mu);font-size:13px}.pfacts{display:flex;gap:8px;flex-wrap:wrap}
+.pfinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:16px}.pfinfo>div{background:#fbfbfc;border:1px solid var(--line);border-radius:11px;padding:10px 12px}.pfinfo span{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}.pfinfo b{font-size:14px;font-weight:700}
+.pflink{cursor:pointer;color:var(--red)}.pflink:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;border:1.5px solid #e2e4e8;background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;color:var(--ink);transition:border-color .12s,background .12s,color .12s}
+button:hover{border-color:var(--red);color:var(--red)}
+.p{background:var(--red);border-color:var(--red);color:#fff}.p:hover{background:var(--red-d);border-color:var(--red-d);color:#fff}
+.dg{color:var(--red);border-color:#f3c7c7}.dg:hover{background:#fff5f5}
+.sm{padding:4px 10px;font-size:12.5px;border-radius:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+thead th{position:sticky;top:0;z-index:2;background:#1b1d22;color:#fff;text-align:right;padding:11px 14px;font-weight:700;font-size:12.5px;white-space:nowrap}
+thead th:first-child{border-start-start-radius:0}
+tbody td{padding:10px 14px;border-bottom:1px solid #f0f1f3;text-align:right;white-space:nowrap}
+tbody tr:nth-child(even) td{background:#fcfcfd}
+tbody tr:hover td{background:#fff5f5}
+tbody tr:last-child td{border-bottom:0}
+tbody th{background:#f8fafc;color:var(--ink);font-weight:800;padding:11px 14px;border-top:2px solid #e2e8f0;text-align:right;white-space:nowrap}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
+.badge-n{display:inline-block;min-width:28px;padding:2px 9px;border-radius:8px;background:#f1f5f9;font-weight:800;text-align:center}
+.badge-n.z{color:#b6c0cc}.badge-n.red{background:#fff1f2;color:var(--red)}.badge-n.amber{background:#fffbeb;color:#b45309}.badge-n.blue{background:#eff6ff;color:#1d4ed8}.badge-n.green{background:#f0fdf4;color:#15803d}
+.fill-blue{color:#1d4ed8}.fill-green{color:#15803d}.fill-red{color:var(--red)}
+.tw{overflow:auto;border-radius:0 0 16px 16px}
+.stsel{font:inherit;font-size:12.5px;font-weight:600;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:100px;cursor:pointer}
+tbody tr.grp td{border-top:2px solid #e2e8f0}
+.b{display:inline-block;padding:3px 12px;border-radius:14px;font-size:12px;font-weight:700;border:1.5px solid transparent;white-space:nowrap}
+.occupied,.active{background:#0f5132;color:#fff}.open{background:var(--red);color:#fff}.in_progress{background:#2563eb;color:#fff}.on_hold{background:#fff3cd;border-color:#e0b100;color:#8a5a00}.resigned{background:#eee;color:#555}
+.bar{height:8px;background:#eef0f3;border-radius:5px;min-width:80px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:5px}.bar.o i{background:var(--red)}
+input,select,textarea{font:inherit;padding:8px 12px;border:1px solid #dfe1e6;border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(215,25,32,.10)}
+.fl{display:flex;gap:10px;padding:12px 16px;flex-wrap:wrap;align-items:center;background:#fbfbfc;border-bottom:1px solid var(--line)}
+.fl input,.fl select{width:auto;min-width:150px}
+.fl input{flex:1 1 220px}
+.mb{position:fixed;inset:0;background:rgba(15,18,25,.55);display:flex;justify-content:center;align-items:flex-start;padding:6vh 12px;overflow:auto;z-index:9}
+.m{background:#fff;border-radius:15px;width:100%;max-width:480px;border-top:5px solid var(--red);box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.m .mh{padding:15px 18px;font-weight:800;font-size:16px}
+.m .mbd{padding:0 18px 6px;display:grid;gap:12px}
+.m label{display:grid;gap:4px;font-weight:700;font-size:13px}
+.m .mf{padding:14px 18px;display:flex;gap:8px;justify-content:flex-end;background:#fbfbfc;border-radius:0 0 15px 15px}
+.err{background:#fff1f2;color:#9b1119;border:1.5px solid #f3c7c7;padding:8px 12px;border-radius:10px}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:2px solid #eef0f3;flex-wrap:wrap}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#6b7280;font-size:13.5px;font-weight:800;padding:10px 15px;margin-bottom:-2px;transition:color .12s,background .12s}
+.tabs button:hover{border-color:transparent;background:#fff5f5;color:var(--red)}
+.tabs .on{background:transparent;border-color:var(--red);color:var(--red)}
+.empty{padding:38px 24px;text-align:center;color:var(--mu);font-weight:600;line-height:2}
+.note{background:#f6f7f9;border:1px solid var(--line);padding:10px 14px;border-radius:11px;font-size:13px;margin:12px 0;line-height:1.9}
+.wfconn{position:static;background:#f2f3f5;border:1px solid #e6e7ea;border-radius:30px;padding:7px 12px;font-size:11.5px;font-weight:800;color:var(--mu);display:inline-flex;gap:6px;align-items:center}
+.wfconn.on{background:#eaf7ef;color:#0f5132;border-color:#bfe3cd}
+.wfconn.off{background:#fdeaea;color:#9b1119;border-color:#f3c7c7}
+.khead{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:16px}
+.khead .kicon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;background:var(--kb,#eff6ff);flex:none}
+.khead .kt{flex:1;min-width:170px}.khead h1{margin:0;font-size:20px}.khead .ksub{color:var(--mu);font-size:12.5px;font-weight:600;margin-top:2px}
+.khead .ktot{font-size:34px;font-weight:800;color:var(--kc,#1d4ed8);line-height:1;text-align:center;min-width:96px}
+.khead .ktot small{display:block;font-size:11px;font-weight:700;color:#94a3b8;margin-top:4px}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.tcard{background:#fff;border:1px solid var(--line);border-top:3px solid var(--kc,#1d4ed8);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.tcard small{display:block;color:var(--mu);font-size:12px;font-weight:700;margin-bottom:5px}
+.tcard b{display:block;font-size:24px;line-height:1.1;color:var(--kc,#1d4ed8);font-weight:800}
+.tcard .sub{margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700}
+.tcard .sub.brk{margin-top:5px;color:#64748b}
+.tcard .hh{display:inline-block;padding:1px 7px;border-radius:7px;background:#fffbeb;color:#b45309;border:1px solid #fcd34d;font-weight:800;font-size:11px}
+.tcard .sub em{font-style:normal;color:#475569;font-weight:800}
+.kdl{color:#94a3b8;font-size:11.5px;font-weight:700;margin-top:8px}
+@media(max-width:1000px){
+ .app{display:block}
+ .sidebar{position:fixed;inset:0 auto 0 0;width:268px;height:100vh;transform:translateX(-105%);transition:transform .25s;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+ .sidebar.open{transform:translateX(0)}
+ .menu-btn{display:inline-flex}
+ .topbar{padding:0 14px;height:60px}
+ .content{padding:18px 14px 60px}
+ .avatar,.user span{display:none}
+}
+@media(max-width:720px){
+ .page-head h1{font-size:20px}
+ .top-actions .pill{display:none}
+ .kpi b{font-size:24px}
+ .khead .ktot{font-size:28px;min-width:70px}
+ .khead .kicon{width:40px;height:40px;font-size:19px}
+ .tcards{grid-template-columns:1fr 1fr}
+ .tcard b{font-size:20px}
+}
+
+</style></head><body><div class="app"><aside class="sidebar" id="nav"><div class="logo"><img src="data:image/png;base64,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" alt="MEN'S CLUB"></div></aside><div class="ovl" id="ovl"></div><div id="wfconn" class="wfconn">⏳ بنفحص الاتصال...</div><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px;min-width:0"><button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button><div class="crumb" id="crumb"></div></div><div class="top-actions"><span class="pill red">HR ADMIN</span><div class="user"><div class="avatar">HR</div><span>HR Admin</span></div></div></header><div class="content" id="v"></div></main></div>
+<script>
+'use strict';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyLRoqo4FuOKSEjKQAXsSgI8EoGipQDdgKPhRvuNmr9_dON1cSKQi76x9d_raRs9vV7bw/exec';const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST={occupied:'نشط',open:'استقالة',on_hold:'هولد'};
+let D;function seed(){return{seq:6,areas:[1,2,3,4,5].map(i=>({id:i,name:'المنطقة '+i,manager:''})),branches:[],titles:[{id:1,name:'Sales Representative',t:15},{id:2,name:'Sales Supervisor',t:15},{id:3,name:'Assist Store Manager',t:30},{id:4,name:'Store Manager',t:30}],plan:{},slots:[],emps:[],as:[],cy:[],ev:[]}}
+let NET={ok:false,msg:''};
+function connBadge(){const el=$('#wfconn');if(!el)return;el.textContent=NET.ok?'🟢 متصل بالسيرفر':NET.msg?('🔴 '+NET.msg):'⏳ بنفحص الاتصال...';el.className='wfconn '+(NET.ok?'on':(NET.msg?'off':''))}
+async function call(action,payload){
+ try{
+  const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},payload||{}))});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();NET.ok=j.ok!==false;NET.msg=j.err||'';connBadge();return j;
+ }catch(e){NET.ok=false;NET.msg=(e&&e.message)||String(e);connBadge();return{ok:false,err:NET.msg}}
+}
+let saveChain=Promise.resolve();
+function save(){saveChain=saveChain.then(async()=>{const r=await call('wfsave',{state:D});if(!r.ok)throw new Error(r.err||'تعذر الحفظ')});saveChain.catch(()=>{});return saveChain}
+async function boot(){connBadge();const r=await call('wfload');D=(r.ok&&r.state)?r.state:seed();(D.slots||[]).forEach(s=>{if(s.st!=='occupied'&&s.st!=='open'&&s.st!=='on_hold')s.st='open'});D.ev=D.ev||[];draw()}
+const id=()=>D.seq++;const today=()=>new Date().toISOString().slice(0,10);
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const by=(arr,i)=>arr.find(x=>x.id===i);
+class E extends Error{}
+const fail=m=>{throw new E(m)};
+// ---- model
+const cyOpen=s=>D.cy.find(c=>c.slot===s&&!c.close);
+function elapsed(c){const end=c.close||today();let h=(c.hold||0);if(c.holdSince&&!c.close)h+=days(c.holdSince,today());return Math.max(0,days(c.open,end)-h)}
+function activeAs(){return D.as.filter(a=>!a.end)}
+function slotAs(s){return D.as.find(a=>a.slot===s&&!a.end)}
+function empAs(e){return D.as.find(a=>a.emp===e&&!a.end)}
+function lastAs(e){return D.as.filter(a=>a.emp===e).sort((x,y)=>x.id-y.id).pop()}
+function nextCode(){const n=D.slots.length?Math.max(...D.slots.map(s=>+s.code.slice(1))):0;return 'V'+String(n+1).padStart(4,'0')}
+function openCycle(slot,type,date){const s=by(D.slots,slot),t=by(D.titles,s.t);D.cy.push({id:id(),slot,open:date,type,target:t.t,hold:0});s.st='open'}
+function setReq(b,t,n,date){n=+n;if(!(n>=0&&n<=500))fail('العدد المطلوب بين 0 و 500');const cur=D.slots.filter(s=>s.b===b&&s.t===t&&!s.gone);
+ if(n>cur.length)for(let i=n-cur.length;i>0;i--){D.slots.push({id:id(),code:nextCode(),b,t,st:'open'});openCycle(D.slots[D.slots.length-1].id,'new',date||today())}
+ else if(n<cur.length){const free=cur.filter(s=>s.st!=='occupied').reverse();if(free.length<cur.length-n)fail('لا يمكن التخفيض: بعض الوظائف مشغولة بموظفين نشطين');for(const s of free.slice(0,cur.length-n)){s.gone=1;const c=cyOpen(s.id);if(c){c.close=date||today();c.cancel=1}}}
+ D.plan[b+'|'+t]=n}
+function fill(slot,emp,date,hire){const s=by(D.slots,slot);if(s.st==='occupied')fail('الشاغر مشغول');if(empAs(emp))fail('الموظف نشط بالفعل');const l=lastAs(emp);if(l&&l.end&&date<l.end)fail('التاريخ قبل تاريخ انتهاء عمله السابق');
+ const c=cyOpen(slot);if(date<c.open){if(c.type==='new')c.open=date;else fail('تاريخ التعيين قبل فتح الشاغر ('+c.open+')')}
+ if(c.holdSince){c.hold+=days(c.holdSince,date);c.holdSince=null}c.close=date;c.fill='hire';s.st='occupied';D.as.push({id:id(),emp,slot,b:s.b,t:s.t,start:date,hire:hire||date});}
+function hire(f){if(!f.name.trim())fail('الاسم مطلوب');if(!f.b||!f.t)fail('اختر الفرع والوظيفة');if(f.date>today())fail('تاريخ التعيين لا يكون في المستقبل');
+ let code=f.code.trim()||('E'+String(D.emps.length+1).padStart(5,'0'));if(D.emps.some(e=>e.code.toLowerCase()===code.toLowerCase()))fail('كود الموظف مستخدم');if(f.nid&&D.emps.some(e=>e.nid===f.nid))fail('الرقم القومي مسجل لموظف آخر');
+ const slot=f.slot?by(D.slots,+f.slot):D.slots.filter(s=>s.b===f.b&&s.t===f.t&&!s.gone&&s.st!=='occupied').sort((a,b)=>(a.st==='open'?0:1)-(b.st==='open'?0:1))[0];
+ if(!slot)fail('لا يوجد شاغر مفتوح لهذا الفرع والوظيفة — ارفع العدد المطلوب من "القوى العاملة"');
+ const e={id:id(),code,name:f.name.trim(),phone:f.phone,nid:f.nid};D.emps.push(e);try{fill(slot.id,e.id,f.date)}catch(x){D.emps.pop();throw x}return slot.code}
+function resign(emp,date,reason){const a=empAs(emp);if(!a)fail('الموظف غير نشط');if(date>today())fail('التاريخ في المستقبل');if(date<a.start)fail('الاستقالة قبل تاريخ التعيين');a.end=date;a.reason=reason||'غير محدد';openCycle(a.slot,'resignation',date);const c=cyOpen(a.slot);c.prev=a.id}
+function transfer(emp,b,t,date,reason){const a=empAs(emp);if(!a)fail('الموظف غير نشط');if(!b||!t)fail('اختر الفرع والوظيفة');if(b===a.b&&t===a.t)fail('نفس الفرع والوظيفة');if(date>today())fail('التاريخ في المستقبل');if(date<a.start)fail('تاريخ التعديل قبل تاريخ التعيين');
+ const oldSlot=a.slot;a.end=date;a.reason=reason||'نقل';openCycle(oldSlot,'transfer',date);const oc=cyOpen(oldSlot);if(oc)oc.prev=a.id;
+ let slot=D.slots.find(s=>!s.gone&&s.b===b&&s.t===t&&s.st==='open')||D.slots.find(s=>!s.gone&&s.b===b&&s.t===t&&s.st==='on_hold');
+ if(!slot){const cur=D.slots.filter(s=>!s.gone&&s.b===b&&s.t===t).length;setReq(b,t,cur+1,date);slot=D.slots.filter(s=>!s.gone&&s.b===b&&s.t===t&&s.st!=='occupied').pop()}
+ if(!slot)fail('تعذر إنشاء شاغر في الفرع والوظيفة الجديدة');fill(slot.id,emp,date,a.hire)}
+function setStatus(slot,st){const s=by(D.slots,slot);if(s.st==='occupied')fail('الوظيفة مشغولة — سجّل استقالة الأول');if(st!=='open'&&st!=='on_hold')fail('حالة غير صحيحة');
+ let c=cyOpen(slot);if(!c){openCycle(slot,'new',today());c=cyOpen(slot)}
+ if(s.st==='on_hold'&&c.holdSince){c.hold+=days(c.holdSince,today());c.holdSince=null}if(st==='on_hold'&&s.st!=='on_hold'){c.before=s.st;c.holdSince=today()}s.st=st}
+// ---- queries
+function areaOf(b){return by(D.areas,by(D.branches,b).area)}
+function cnt(f){const sl=D.slots.filter(s=>!s.gone&&f(s));const act=sl.filter(s=>s.st==='occupied').length,hold=sl.filter(s=>s.st==='on_hold').length;return{req:sl.length?sl.length:0,act,hold,open:sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold').length}}
+function stats(areaId){const bs=D.branches.filter(b=>b.active&&(!areaId||b.area===areaId)).map(b=>b.id);const sl=D.slots.filter(s=>!s.gone&&bs.includes(s.b));
+ const req=Object.entries(D.plan).filter(([k])=>bs.includes(+k.split('|')[0])).reduce((a,[,n])=>a+n,0);const act=sl.filter(s=>s.st==='occupied').length;
+ const resg=D.as.filter(a=>a.end&&bs.includes(a.b)&&!D.as.some(x=>x.emp===a.emp&&!x.end)).length;
+ const ttf=D.cy.filter(c=>c.close&&c.fill&&c.type!=='new'&&bs.includes(by(D.slots,c.slot).b)).map(elapsed);
+ const hold=sl.filter(s=>s.st==='on_hold').length;const opn=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');return{req,act,gap:Math.max(0,req-act-hold),open:opn.length,hold,resg,hired:D.as.filter(a=>a.start===a.hire&&bs.includes(a.b)).length,avg:ttf.length?(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):'—',overdue:opn.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,fill:(req-hold)>0?Math.round(act/(req-hold)*100):0,gp:(req-hold)>0?Math.round(Math.max(0,req-act-hold)/(req-hold)*100):0}}
+// ---- ui
+let page='dash',tab='areas',flt={q:'',b:'',st:''},scope=0,prof=0,ptab='info',kpi='';
+const nav=[['dash','لوحة المتابعة'],['emps','الموظفون'],['plan','القوى العاملة'],['vac','الشواغر والتوظيف'],['set','الإعدادات']];
+const navScoped=[['dash','داش بورد'],['emps','الموظفون'],['plan','القوى العاملة'],['vac','الشواغر']];
+const PG_META={dash:['WORKFORCE OVERVIEW','متابعة القوى العاملة والشواغر في كل المناطق.'],emps:['EMPLOYEES','سجل الموظفين وحالتهم الوظيفية.'],plan:['MANPOWER PLAN','المطلوب والفعلي والعجز لكل فرع ووظيفة.'],vac:['VACANCIES','الشواغر ومتابعة التوظيف.'],set:['CONFIGURATION','إعدادات المناطق والفروع والوظائف والنسخ الاحتياطي.']};
+const PG_ICO={dash:'▦',emps:'☰',plan:'▥',vac:'◷',set:'⚙'};
+function draw(){const items=scope?navScoped:nav,ar=scope?by(D.areas,scope):null;
+ const logo=$('#nav').querySelector('.logo');
+ $('#nav').innerHTML=`<div class="brand">${logo?logo.outerHTML:''}<div><b>MEN'S CLUB <i>HR</i></b><small>WORKFORCE</small></div></div><div><div class="nav-label">${scope?'NAVIGATION':'MAIN MENU'}</div><nav class="nav">${items.map(([k,l])=>`<button class="${page===k?'on':''}" data-p="${k}"><span class="ico">${PG_ICO[k]||'•'}</span>${l}</button>`).join('')}${scope?'<button data-back><span class="ico">↩</span>كل المناطق</button>':''}</nav></div><div class="side-foot">MEN'S CLUB • HUMAN RESOURCES<br>Workforce &amp; Manpower<br><em>RED &amp; WHITE EDITION</em></div>`;
+ const cur=items.find(x=>x[0]===page)||items[0];
+ const cr=$('#crumb');if(cr)cr.innerHTML=`<b>MEN'S CLUB</b><span class="sep">/</span>${ar?'منطقة '+esc(ar.name)+'<span class="sep">/</span>':''}${cur[1]}`;
+ const closeSb=()=>{const s=$('#nav'),o=$('#ovl');if(s)s.classList.remove('open');if(o)o.classList.remove('on')};
+ const mb=$('#menuBtn');if(mb)mb.onclick=()=>{const s=$('#nav'),o=$('#ovl');s.classList.toggle('open');if(o)o.classList.toggle('on')};
+ const ov=$('#ovl');if(ov)ov.onclick=closeSb;
+ document.querySelectorAll('[data-p]').forEach(a=>a.onclick=()=>{page=a.dataset.p;prof=0;kpi='';draw()});
+ const back=()=>{scope=0;page='dash';prof=0;kpi='';flt={q:'',b:'',st:''};draw()};
+ const bk=$('[data-back]');if(bk)bk.onclick=back;
+ const meta=PG_META[page]||PG_META.dash;
+ let body=(({dash,emps,plan,vac,set})[page]||dash)();
+ body=body.replace(/^<h1>([\s\S]*?)<\/h1>/,(m,t)=>`<div class="page-head"><div><div class="eyebrow">${ar?'AREA DASHBOARD':meta[0]}</div><h1>${t}</h1><div class="phead-sub">${ar?'بيانات منطقة '+esc(ar.name)+' فقط.':meta[1]}</div></div></div>`);
+ $('#v').innerHTML=body;
+ closeSb();bind()}
+const badge=s=>`<span class="b ${s}">${ST[s]||(s==='active'?'نشط':'مستقيل')}</span>`;
+const scopeBranches=()=>D.branches.filter(b=>b.active&&(!scope||b.area===scope));
+const allBranchOpts=sel=>D.branches.filter(b=>b.active).map(b=>`<option value="${b.id}" ${sel==b.id?'selected':''}>${esc(b.name)}</option>`).join('');
+const brOpts=(sel,all)=>(all!==undefined?`<option value="">${all}</option>`:'')+scopeBranches().map(b=>`<option value="${b.id}" ${sel==b.id?'selected':''}>${esc(b.name)}</option>`).join('');
+const tOpts=(sel,all)=>(all!==undefined?`<option value="">${all}</option>`:'')+D.titles.map(t=>`<option value="${t.id}" ${sel==t.id?'selected':''}>${esc(t.name)}</option>`).join('');
+function empRows(all){const q=flt.q.toLowerCase();
+ const list=D.emps.map(e=>{const a=empAs(e.id)||lastAs(e.id);return{e,a,act:!!(a&&!a.end)}}).filter(r=>r.a&&(!scope||by(D.branches,r.a.b).area===scope));
+ if(all)return list;
+ return list.filter(r=>(!flt.b||r.a.b==flt.b)&&(!flt.st||(flt.st==='active')===r.act)&&(!q||(r.e.name+r.e.code+(r.e.phone||'')).toLowerCase().includes(q)))}
+function empTable(rows,mgr=true){if(!rows.length)return'<div class="empty">لا يوجد موظفون.</div>';
+ const bnm=r=>String(by(D.branches,r.a.b).name||'');
+ const srt=[...rows].sort((x,y)=>bnm(x).localeCompare(bnm(y),'ar')||String(x.e.name).localeCompare(String(y.e.name),'ar')||x.e.id-y.e.id);
+ return`<table><thead><tr><th>الكود</th>${mgr?'<th>مدير المنطقة</th>':''}<th>الاسم</th><th>الفرع</th><th>الوظيفة</th><th>تاريخ التعيين</th><th>الحالة</th><th>تاريخ الاستقالة</th><th>وقت التعيين</th><th></th></tr></thead><tbody>${srt.map(({e,a,act},ix)=>{const c=!act?D.cy.find(c=>c.prev===a.id):null;return`<tr class="${ix&&a.b!==srt[ix-1].a.b?'grp':''}"><td>${esc(e.code)}</td>${mgr?`<td>${esc(areaOf(a.b).manager||'—')}</td>`:''}<td><b class="pflink" data-pf="${e.id}">${esc(e.name)}</b> <small style="color:#6e6e6e">${by(D.slots,a.slot).code}</small></td><td>${esc(by(D.branches,a.b).name)}</td><td>${esc(by(D.titles,a.t).name)}</td><td>${a.hire}</td><td>${badge(act?'active':'resigned')}</td><td>${a.end||'—'}</td><td>${c?`<span class="${elapsed(c)>c.target?'red':''}">${elapsed(c)} يوم${c.close?'':' (جارٍ)'}</span>`:'—'}</td><td style="white-space:nowrap"><button class="sm" data-pf="${e.id}">البروفايل</button> ${act?`<button class="sm" data-tr="${e.id}">تعديل الفرع/الوظيفة</button> <button class="sm dg" data-rs="${e.id}">استقالة</button>`:`<button class="sm" data-rh="${e.id}">إعادة تعيين</button>`}</td></tr>`}).join('')}</tbody></table>`}
+const EVL={hire:'تعيين',rehire:'إعادة تعيين',transfer:'نقل',promotion:'ترقية',resignation:'استقالة',penalty:'جزاء',note:'ملاحظة'};
+const EVC={hire:'#0f5132',rehire:'#2563eb',transfer:'#b45309',promotion:'#7c3aed',resignation:'#6b7280',penalty:'#b31218',note:'#2563eb'};
+const spanDays=d=>{const y=Math.floor(d/365),m=Math.floor((d%365)/30);return (y?y+' سنة ':'')+(m?m+' شهر ':'')+(d+' يوم')};
+function empTimeline(emp){const list=D.as.filter(a=>a.emp===emp).sort((x,y)=>String(x.start).localeCompare(String(y.start))||x.id-y.id);const out=[];
+ list.forEach((a,i)=>{const next=list[i+1];
+  if(i===0)out.push({date:a.start||a.hire,type:'hire',b:a.b,t:a.t});
+  else{const p=list[i-1];if(p.end&&a.start>p.end)out.push({date:a.start,type:'rehire',b:a.b,t:a.t});else if(p.b!==a.b||p.t!==a.t)out.push({date:a.start,type:p.b!==a.b?'transfer':'promotion',b:a.b,t:a.t,fromB:p.b,fromT:p.t,reason:p.reason||''})}
+  if(a.end&&(!next||next.start>a.end))out.push({date:a.end,type:'resignation',b:a.b,t:a.t,reason:a.reason||''});
+ });
+ D.ev.filter(e=>e.emp===emp).forEach(e=>out.push({date:e.date,type:e.type||'penalty',title:e.title,reason:e.reason,action:e.action,evId:e.id}));
+ return out.sort((x,y)=>String(y.date).localeCompare(String(x.date)))}
+function addPenalty(emp){modal('إضافة جزاء',F('ty','نوع الجزاء','إنذار')+F('d','التاريخ',today(),'date')+F('r','السبب')+F('ac','الإجراء المتخذ'),0,g=>{const ty=g('ty').trim(),rs=g('r').trim();if(!ty)fail('اكتب نوع الجزاء');if(!rs)fail('اكتب السبب');if(g('d')>today())fail('التاريخ في المستقبل');D.ev.push({id:id(),emp,date:g('d')||today(),type:'penalty',title:ty,reason:rs,action:g('ac').trim(),by:'',created:new Date().toISOString()})})}
+function profile(eid){const e=by(D.emps,eid);if(!e){prof=0;return emps()}const cur=empAs(eid)||lastAs(eid),act=!!(cur&&!cur.end),tl=empTimeline(eid),chg=tl.filter(x=>x.type==='transfer'||x.type==='promotion'),pens=tl.filter(x=>x.type==='penalty');
+ const bn=b=>b?esc(by(D.branches,b).name):'—',tn=t=>t?esc(by(D.titles,t).name):'—',ar=cur?areaOf(cur.b):null;
+ const info=[['الكود',esc(e.code)],['الهاتف',esc(e.phone||'—')],['الرقم القومي',esc(e.nid||'—')],['الفرع الحالي',bn(cur&&cur.b)],['الوظيفة الحالية',tn(cur&&cur.t)],['المنطقة',ar?esc(ar.name):'—'],['مدير المنطقة',ar?esc(ar.manager||'—'):'—'],['تاريخ التعيين',cur?cur.hire:'—'],['بداية الارتباط',cur?cur.start:'—'],['الحالة',badge(act?'active':'resigned')],['مدة الخدمة',cur?spanDays(Math.max(0,days(cur.start,today()))):'—']];
+ const kv=info.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+ const chRows=chg.length?`<table><thead><tr><th>التاريخ</th><th>النوع</th><th>من</th><th>إلى</th><th>السبب</th></tr></thead><tbody>${chg.map(x=>`<tr><td>${x.date||'—'}</td><td><span class="b" style="background:${EVC[x.type]};color:#fff">${EVL[x.type]}</span></td><td>${bn(x.fromB)} / ${tn(x.fromT)}</td><td>${bn(x.b)} / ${tn(x.t)}</td><td>${esc(x.reason||'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد ترقيات أو نقل بعد.</div>';
+ const pRows=pens.length?`<table><thead><tr><th>التاريخ</th><th>نوع الجزاء</th><th>السبب</th><th>الإجراء</th><th></th></tr></thead><tbody>${pens.map(x=>`<tr><td>${x.date||'—'}</td><td><b>${esc(x.title||'—')}</b></td><td>${esc(x.reason||'—')}</td><td>${esc(x.action||'—')}</td><td><button class="sm dg" data-delpen="${x.evId}">حذف</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد جزاءات مسجّلة.</div>';
+ const tlRows=tl.length?`<table><thead><tr><th>التاريخ</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody>${tl.map(x=>{let d;if(x.type==='transfer'||x.type==='promotion')d='من '+bn(x.fromB)+' / '+tn(x.fromT)+' إلى '+bn(x.b)+' / '+tn(x.t)+(x.reason?' — '+esc(x.reason):'');else if(x.type==='penalty')d=[x.title,x.reason,x.action].filter(Boolean).map(esc).join(' — ');else if(x.type==='resignation')d='الفرع: '+bn(x.b)+' / '+tn(x.t)+(x.reason?' — '+esc(x.reason):'');else d=bn(x.b)+' / '+tn(x.t);return`<tr><td>${x.date||'—'}</td><td><span class="b" style="background:${EVC[x.type]||'#6b7280'};color:#fff">${EVL[x.type]||x.type}</span></td><td>${d}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">لا يوجد سجل بعد.</div>';
+ return`<div class="pfhead"><button class="sm" data-pb>→ رجوع للموظفين</button><div class="pfid"><h1 style="margin:0">${esc(e.name)}</h1><small>${esc(e.code)} · ${bn(cur&&cur.b)} · ${tn(cur&&cur.t)} ${badge(act?'active':'resigned')}</small></div><div class="pfacts">${act?`<button class="sm p" data-pr="${eid}">⬆ ترقية</button> <button class="sm" data-mv="${eid}">↔ نقل</button> `:''}<button class="sm" data-addpen="${eid}">+ جزاء</button></div></div>
+ <div class="tabs">${[['info','المعلومات الأساسية'],['chg','الترقيات والنقل'],['pen','الجزاءات'],['tl','السجل الزمني']].map(([k,l])=>`<button class="${ptab===k?'on':''}" data-pt="${k}">${l}</button>`).join('')}</div>
+ <div class="card">${ptab==='info'?`<div class="pfinfo">${kv}</div>`:`<div class="tw">${ptab==='pen'?pRows:ptab==='tl'?tlRows:chRows}</div>`}</div>`}
+const KPI_META={
+ act:{l:'العمالة الفعلية',i:'👥',tone:'green',d:'عدد الموظفين النشطين على الشواغر'},
+ req:{l:'العمالة المطلوبة',i:'🎯',tone:'blue',d:'إجمالي العدد المطلوب في خطة القوى العاملة'},
+ open:{l:'الشواغر المفتوحة',i:'🚪',tone:'red',d:'وظائف بدون موظف ومش معلّقة (استقالة أو شاغر جديد)'},
+ hold:{l:'وظائف معلّقة (Hold)',i:'⏸️',tone:'amber',d:'وظائف متوقفة مؤقتًا ومستبعدة من حساب النواقص'},
+ fill:{l:'نسبة الإشغال',i:'📊',tone:'teal',d:'الفعلي ÷ (المطلوب − Hold) — الـHold مستبعد من المقام'},
+ avg:{l:'متوسط وقت التعيين',i:'⏱️',tone:'violet',d:'متوسط الأيام من فتح الشاغر لحد تعيينه'},
+ overdue:{l:'شواغر متأخرة',i:'⚠️',tone:'red',d:'شواغر مفتوحة تخطّت المدة المستهدفة للتعيين'},
+ geo:{l:'المناطق / الفروع',i:'🗺️',tone:'slate',d:'عدد المناطق وعدد الفروع التابعة لها'},
+ full:{l:'فروع مكتملة',i:'✅',tone:'green',d:'فروع مفيش فيها شواغر مفتوحة ولا Hold — مكتملة 100%'},
+ gp:{l:'نسبة العجز',i:'📉',tone:'red',d:'العجز ÷ (المطلوب − Hold) — مكمّلة لنسبة الإشغال'}
+};
+const KPI_TONE={blue:['#1d4ed8','#eff6ff'],green:['#15803d','#f0fdf4'],red:['#d71920','#fff1f2'],amber:['#b45309','#fffbeb'],teal:['#0f766e','#f0fdfa'],violet:['#6d28d9','#f5f3ff'],slate:['#475569','#f1f5f9']};
+function fillCls(v){if(v===null||v===undefined||v==='-'||v==='')return'';const n=+v;return n>95?'green':n>=90?'blue':'red'}
+function fillTone(v){return fillCls(v)||'teal'}
+function gpCls(v){if(v===null||v===undefined||v==='-')return'';const n=+v;return n<=5?'green':n<=10?'blue':'red'}
+function wfCalc(sl,req){const act=sl.filter(s=>s.st==='occupied').length,hold=sl.filter(s=>s.st==='on_hold').length,open=sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold');
+ const ttf=D.cy.filter(c=>c.close&&c.fill&&c.type!=='new'&&sl.some(s=>s.id===c.slot)).map(elapsed);
+ return{req,act,hold,open:open.length,gap:Math.max(0,req-act-hold),overdue:open.filter(s=>{const c=cyOpen(s.id);return c&&elapsed(c)>c.target}).length,avg:ttf.length?+(ttf.reduce((a,b)=>a+b,0)/ttf.length).toFixed(1):null,fill:(req-hold)>0?Math.round(act/(req-hold)*100):0,gp:(req-hold)>0?Math.round(Math.max(0,req-act-hold)/(req-hold)*100):0}}
+function titleStat(tid){const bs=scopeBranches().map(b=>b.id),sl=D.slots.filter(s=>!s.gone&&bs.includes(s.b)&&s.t===tid);
+ const req=Object.keys(D.plan).filter(k=>{const x=k.split('|').map(Number);return bs.includes(x[0])&&x[1]===tid}).reduce((a,k)=>a+(+D.plan[k]||0),0);return wfCalc(sl,req)}
+function branchStat(bid){const sl=D.slots.filter(s=>!s.gone&&s.b===bid),req=Object.keys(D.plan).filter(k=>+k.split('|')[0]===bid).reduce((a,k)=>a+(+D.plan[k]||0),0);return wfCalc(sl,req)}
+function branchTitle(bid,tid){const sl=D.slots.filter(s=>!s.gone&&s.b===bid&&s.t===tid);return wfCalc(sl,+D.plan[bid+'|'+tid]||0)}
+function kView(key,k,ar){const m=KPI_META[key],bs=scopeBranches(),tc=KPI_TONE[m.tone];
+ const show=v=>v===null||v===undefined||v==='-'?'-':((key==='fill'||key==='gp')?v+'%':v);
+ const cls=v=>key==='fill'?fillCls(v):key==='gp'?gpCls(v):(key==='open'||key==='overdue')?(!v?'z':'red'):key==='hold'?(!v?'z':'amber'):(!v?'z':'');
+ const numCls=v=>key==='fill'?'fill-'+fillCls(v):key==='gp'?'fill-'+gpCls(v):'';
+ const tcards=D.titles.map(t=>{const s=titleStat(t.id),miss=Math.max(0,s.req-s.act);const brk=(s.open||s.hold)?`<div class="sub brk">${s.open} شاغر مفتوح${s.hold?` + <b class="hh">${s.hold} Hold</b>`:''}</div>`:'';return`<div class="tcard" style="--kc:${tc[0]}"><small>${esc(t.name)}</small><b class="${numCls(s[key])}">${show(s[key])}</b><div class="sub">مطلوب <em>${s.req}</em> · فعلي <em>${s.act}</em> · ناقص <em class="${miss?'red':''}">${miss}</em></div>${brk}</div>`}).join('');
+ const rows=bs.map(b=>({b,s:branchStat(b.id)}));
+ rows.sort((a,b)=>key==='fill'||key==='gp'?(a.s[key]-b.s[key]):((b.s[key]??-1)-(a.s[key]??-1)));
+ const body=rows.length?rows.map(({b})=>{const cells=D.titles.map(t=>{const s=branchTitle(b.id,t.id);return`<td class="n"><span class="badge-n ${cls(s[key])}">${show(s[key])}</span></td>`}).join('');const sb=branchStat(b.id);return`<tr><td><b>${esc(b.name)}</b></td>${cells}<td class="n"><b>${show(sb[key])}</b></td></tr>`}).join(''):`<tr><td colspan="${D.titles.length+2}"><div class="empty">لا توجد بيانات في النطاق الحالي.</div></td></tr>`;
+ const trow=rows.length?`<tr><th>الإجمالي</th>${D.titles.map(t=>`<th class="n ${numCls(titleStat(t.id)[key])}">${show(titleStat(t.id)[key])}</th>`).join('')}<th class="n ${numCls(k[key])}">${show(k[key])}</th></tr>`:'';
+ return`<div class="khead" style="--kc:${tc[0]};--kb:${tc[1]}"><button class="sm" data-kb>→ رجوع</button><span class="kicon">${m.i}</span><div class="kt"><h1>${m.l}</h1><div class="ksub">${m.d} · ${ar?'منطقة '+esc(ar.name):'كل الشركة'}</div></div><div class="ktot ${numCls(k[key])}">${show(k[key])}<small>${key==='fill'||key==='gp'?'نسبة %':key==='avg'?'متوسط الأيام':'الإجمالي'}</small></div></div><div class="tcards">${tcards}</div><div class="card"><div class="ch"><h2>التفاصيل حسب الفرع والوظيفة</h2></div><div class="tw"><table><thead><tr><th>الفرع</th>${D.titles.map(t=>`<th class="n">${esc(t.name)}</th>`).join('')}<th class="n">الإجمالي</th></tr></thead><tbody>${body}${trow}</tbody></table></div></div>`}
+function geoView(ar){const tc=KPI_TONE.slate;
+ const list=(ar?[ar]:D.areas).map(a=>{const bs=D.branches.filter(b=>b.area===a.id),s=stats(a.id);return{a,n:bs.length,s}});
+ const tot=list.reduce((x,r)=>({bs:x.bs+r.n,req:x.req+r.s.req,act:x.act+r.s.act,open:x.open+r.s.open,hold:x.hold+r.s.hold}),{bs:0,req:0,act:0,open:0,hold:0});
+ const rows=list.map(r=>`<tr><td><b>${esc(r.a.name)}</b></td><td>${esc(r.a.manager||'—')}</td><td class="n"><b>${r.n}</b></td><td class="n">${r.s.req}</td><td class="n">${r.s.act}</td><td class="n"><span class="badge-n ${r.s.open?'red':'z'}">${r.s.open}</span></td><td class="n">${r.s.hold}</td></tr>`).join('');
+ const trow=list.length>1?`<tr><th>الإجمالي</th><th></th><th class="n">${tot.bs}</th><th class="n">${tot.req}</th><th class="n">${tot.act}</th><th class="n">${tot.open}</th><th class="n">${tot.hold}</th></tr>`:'';
+ const areaName=id=>{const a=by(D.areas,id);return a?a.name:'—'};
+ const brs=[...D.branches].filter(b=>!ar||b.area===ar.id).map(b=>{const s=branchStat(b.id);return{b,s}}).sort((x,y)=>(areaName(x.b.area).localeCompare(areaName(y.b.area),'ar'))||String(x.b.name).localeCompare(String(y.b.name),'ar'));
+ const brRows=brs.map(({b,s})=>`<tr><td>${esc(areaName(b.area))}</td><td><b>${esc(b.name)}</b></td><td class="n">${s.req}</td><td class="n">${s.act}</td><td class="n"><span class="badge-n ${s.open?'red':'z'}">${s.open}</span></td><td class="n">${s.hold}</td></tr>`).join('');
+ return`<div class="khead" style="--kc:${tc[0]};--kb:${tc[1]}"><button class="sm" data-kb>→ رجوع</button><span class="kicon">🗺️</span><div class="kt"><h1>عدد المناطق والفروع</h1><div class="ksub">${list.length} منطقة · ${tot.bs} فرع${ar?' — منطقة '+esc(ar.name):' — كل الشركة'}</div></div><div class="ktot">${tot.bs}<small>إجمالي الفروع</small></div></div>
+ <div class="tcards"><div class="tcard" style="--kc:${tc[0]}"><small>عدد المناطق</small><b>${list.length}</b><div class="sub">منطقة معتمدة</div></div><div class="tcard" style="--kc:${tc[0]}"><small>عدد الفروع</small><b>${tot.bs}</b><div class="sub">إجمالي الفروع</div></div><div class="tcard" style="--kc:${tc[0]}"><small>متوسط الفروع / منطقة</small><b>${list.length?(tot.bs/list.length).toFixed(1):0}</b><div class="sub">فرع لكل منطقة</div></div></div>
+ <div class="card"><div class="ch"><h2>المناطق وعدد فروع كل منطقة</h2></div><div class="tw"><table><thead><tr><th>المنطقة</th><th>مدير المنطقة</th><th class="n">عدد الفروع</th><th class="n">المطلوب</th><th class="n">الفعلي</th><th class="n">شواغر مفتوحة</th><th class="n">Hold</th></tr></thead><tbody>${rows}${trow}</tbody></table></div></div>
+ <div class="card"><div class="ch"><h2>الفروع (${brs.length})</h2></div><div class="tw"><table><thead><tr><th>المنطقة</th><th>الفرع</th><th class="n">المطلوب</th><th class="n">الفعلي</th><th class="n">شواغر مفتوحة</th><th class="n">Hold</th></tr></thead><tbody>${brRows}</tbody></table></div></div>`}
+function fullView(ar){const tc=KPI_TONE.green,bs=scopeBranches();
+ const rows=bs.map(b=>{const s=branchStat(b.id);return{b,s,ok:(s.open===0&&s.hold===0)}}).sort((x,y)=>(x.ok===y.ok?0:(x.ok?-1:1))||String(x.b.name).localeCompare(String(y.b.name),'ar'));
+ const done=rows.filter(r=>r.ok).length,n=rows.length,pct=n?Math.round(done/n*100):0;
+ const areaName=id=>{const a=by(D.areas,id);return a?a.name:'—'};
+ const body=rows.map(({b,s,ok})=>`<tr><td><b>${esc(b.name)}</b></td><td>${esc(areaName(b.area))}</td><td class="n">${s.req}</td><td class="n">${s.act}</td><td class="n"><span class="badge-n ${s.open?'red':'z'}">${s.open}</span></td><td class="n"><span class="badge-n ${s.hold?'amber':'z'}">${s.hold}</span></td><td class="n">${ok?'<span class="badge-n green">مكتمل</span>':'<span class="badge-n red">ناقص</span>'}</td></tr>`).join('');
+ return`<div class="khead" style="--kc:${tc[0]};--kb:${tc[1]}"><button class="sm" data-kb>→ رجوع</button><span class="kicon">${KPI_META.full.i}</span><div class="kt"><h1>${KPI_META.full.l}</h1><div class="ksub">${KPI_META.full.d} · ${ar?'منطقة '+esc(ar.name):'كل الشركة'}</div></div><div class="ktot fill-green">${done} / ${n}<small>فرع مكتمل</small></div></div>
+ <div class="tcards"><div class="tcard" style="--kc:${tc[0]}"><small>فروع مكتملة</small><b class="fill-green">${done}</b><div class="sub">مفيش شواغر ولا Hold</div></div><div class="tcard" style="--kc:#d71920"><small>فروع ناقصة</small><b class="fill-red">${n-done}</b><div class="sub">فيها شاغر مفتوح أو Hold</div></div><div class="tcard" style="--kc:${tc[0]}"><small>نسبة الفروع المكتملة</small><b>${pct}%</b><div class="sub">${done} من ${n} فرع</div></div></div>
+ <div class="card"><div class="ch"><h2>حالة كل فرع (${n})</h2></div><div class="tw"><table><thead><tr><th>الفرع</th><th>المنطقة</th><th class="n">المطلوب</th><th class="n">الفعلي</th><th class="n">شواغر مفتوحة</th><th class="n">Hold</th><th class="n">الحالة</th></tr></thead><tbody>${body}</tbody></table></div></div>`}
+function dash(){const k=stats(scope||0),ar=scope?by(D.areas,scope):null;
+ if(kpi==='geo')return geoView(ar);
+ if(kpi==='full')return fullView(ar);
+ if(kpi&&KPI_META[kpi])return kView(kpi,k,ar);
+ const kp=(key,label,val,icon,tone,suf='')=>`<button class="kpi t-${tone}" data-k="${key}"><span class="ki">${icon}</span><small>${label}</small><b>${val}${suf}</b><span class="kf"><span>عرض التفاصيل</span><i>‹</i></span></button>`;
+ const geoA=ar?1:D.areas.length,geoB=ar?D.branches.filter(b=>b.area===ar.id).length:D.branches.length;
+ const bn=scopeBranches(),fullN=bn.filter(b=>!D.slots.some(s=>!s.gone&&s.b===b.id&&s.st!=='occupied')).length;
+ const kpis=`<div class="kgrid">${kp('geo','المناطق / الفروع',geoA+' / '+geoB,'🗺️','slate')}${kp('req','العمالة المطلوبة',k.req,'🎯','blue')}${kp('act','العمالة الفعلية',k.act,'👥','green')}${kp('open','الشواغر المفتوحة',k.open,'🚪','red')}${kp('fill','نسبة الإشغال',k.fill,'📊',fillTone(k.fill),'%')}${kp('hold','وظائف معلّقة (Hold)',k.hold,'⏸️','amber')}${kp('overdue','شواغر متأخرة',k.overdue,'⚠️','red')}${kp('avg','متوسط وقت التعيين (يوم)',k.avg,'⏱️','violet')}${kp('full','فروع مكتملة',fullN+' / '+bn.length,'✅',fullN===bn.length?'green':'slate')}${kp('gp','نسبة العجز',k.gp,'📉',gpCls(k.gp)||'red','%')}</div>`;
+ if(ar){const rows=empRows(true);return`<h1>${esc(ar.name)}</h1>${kpis}<div class="card"><div class="ch"><h2>كل موظفي المنطقة (${rows.length})</h2></div><div class="tw">${empTable(rows,false)}</div></div>`}
+ return`<h1>لوحة المتابعة</h1>${kpis}<div class="grid areas">${D.areas.map(a=>{const s=stats(a.id);return`<div class="card ac" data-a="${a.id}"><h3>${esc(a.manager||a.name)}</h3><small style="color:#6e6e6e">${a.manager?'المنطقة: '+esc(a.name):'مدير المنطقة: —'}</small><div class="st3"><div><b>${s.act}</b><span>فعلي</span></div><div><b>${s.req}</b><span>مطلوب</span></div><div><b class="fill-${fillCls(s.fill)}">${s.fill}%</b><span>نسبة الإشغال</span></div><div><b>${s.resg}</b><span>استقالات</span></div><div><b class="red">${s.open}</b><span>شواغر مفتوحة</span></div><div><b>${s.hold}</b><span>Hold</span></div></div></div>`}).join('')}</div>`}
+function emps(){if(prof)return profile(prof);const rows=empRows();
+ return`<h1>الموظفون</h1><div class="card"><div class="ch"><h2>سجل الموظفين (${rows.length})</h2><button class="p" id="addE">+ إضافة موظف</button></div><div class="fl"><input id="fq" placeholder="بحث بالاسم أو الكود أو الهاتف" value="${esc(flt.q)}"><select id="fb">${brOpts(flt.b,'كل الفروع')}</select><select id="fs"><option value="">كل الحالات</option><option value="active" ${flt.st==='active'?'selected':''}>نشط</option><option value="resigned" ${flt.st==='resigned'?'selected':''}>مستقيل</option></select></div>
+ <div class="tw">${empTable(rows)}</div></div>`}
+function plan(){const rows=[];D.branches.filter(b=>b.active&&(!scope||b.area===scope)).forEach(b=>D.titles.forEach(t=>{const n=D.plan[b.id+'|'+t.id];if(n===undefined)return;const c=cnt(s=>s.b===b.id&&s.t===t.id);rows.push({b,t,n,act:c.act,hold:c.hold,open:c.open})}));
+ rows.sort((x,y)=>String(x.b.name).localeCompare(String(y.b.name),'ar')||x.t.id-y.t.id);
+ return`<h1>القوى العاملة</h1><div class="card"><div class="ch"><h2>المطلوب والفعلي والعجز</h2><button class="p" id="setR">+ تحديد المطلوب</button></div><div class="tw">${rows.length?`<table><thead><tr><th>المنطقة</th><th>الفرع</th><th>الوظيفة</th><th>المطلوب</th><th>الفعلي</th><th>Hold</th><th>العجز</th><th></th></tr></thead><tbody>${rows.map((r,ix)=>{const gap=Math.max(0,r.n-r.act-r.hold);return`<tr class="${ix&&r.b.id!==rows[ix-1].b.id?'grp':''}"><td>${esc(areaOf(r.b.id).name)}</td><td>${esc(r.b.name)}</td><td>${esc(r.t.name)}</td><td>${r.n}</td><td>${r.act}</td><td>${r.hold}</td><td><b class="${gap>0?'red':''}">${gap}</b></td><td><button class="sm" data-er="${r.b.id}|${r.t.id}">تعديل</button></td></tr>`}).join('')}<tr><th colspan="3">${scope?'إجمالي المنطقة':'إجمالي الشركة'}</th><th>${rows.reduce((a,r)=>a+r.n,0)}</th><th>${rows.reduce((a,r)=>a+r.act,0)}</th><th>${rows.reduce((a,r)=>a+r.hold,0)}</th><th class="red">${rows.reduce((a,r)=>a+Math.max(0,r.n-r.act-r.hold),0)}</th><th></th></tr></tbody></table>`:'<div class="empty">أضف فرعًا من الإعدادات ثم حدد العدد المطلوب لكل وظيفة.</div>'}</div></div>`}
+function vac(){const rows=D.slots.filter(s=>!s.gone&&(!scope||by(D.branches,s.b).area===scope)&&(!flt.b||s.b==flt.b)&&(!flt.st||s.st===flt.st));
+ const rk={open:0,on_hold:1,occupied:2},bn=s=>String(by(D.branches,s.b).name||'');
+ rows.sort((x,y)=>(rk[x.st]-rk[y.st])||bn(x).localeCompare(bn(y),'ar')||(x.t-y.t)||String(x.code).localeCompare(String(y.code)));
+ return`<h1>الشواغر ومتابعة التوظيف</h1><div class="card"><div class="fl"><select id="fb">${brOpts(flt.b,'كل الفروع')}</select><select id="fs"><option value="">كل الحالات</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${flt.st===k?'selected':''}>${v}</option>`).join('')}</select></div><div class="tw">${rows.length?`<table><thead><tr><th>رقم الشاغر</th><th>الفرع</th><th>الوظيفة</th><th>الموظف</th><th>الحالة</th><th>شاغر منذ</th><th>المنقضي / المستهدف</th><th>المتبقي</th><th></th></tr></thead><tbody>${rows.map((s,ix)=>{const a=slotAs(s.id),c=cyOpen(s.id),el=c?elapsed(c):0,rem=c?c.target-el:0;return`<tr class="${ix&&((rk[rows[ix-1].st]<2)!==(rk[s.st]<2))?'grp':''}"><td><b>${s.code}</b></td><td>${esc(by(D.branches,s.b).name)}</td><td>${esc(by(D.titles,s.t).name)}</td><td>${a?esc(by(D.emps,a.emp).name):'<span style="color:#6e6e6e">فارغ</span>'}</td><td>${badge(s.st)}</td><td>${c?c.open:'—'}</td><td>${c?`${el} / ${c.target}<div class="bar ${rem<0?'o':''}"><i style="width:${Math.min(100,el/c.target*100)}%"></i></div>`:'—'}</td><td>${c?(rem<0?`<b class="red">متأخر ${-rem} يوم</b>`:`متبقي ${rem} يوم`):'—'}</td><td style="white-space:nowrap"><select class="stsel" data-sst="${s.id}">${['occupied','open','on_hold'].map(k=>`<option value="${k}" ${s.st===k?'selected':''}>${ST[k]}</option>`).join('')}</select>${s.st!=='occupied'?` <button class="sm p" data-hs="${s.id}">تعيين</button>`:''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">لا توجد شواغر.</div>'}</div></div>
+ <div class="card" style="margin-top:16px"><div class="ch"><h2>سجل التوظيف المكتمل</h2></div><div class="tw">${hist()}</div></div>`}
+function hist(){const r=D.cy.filter(c=>c.close&&c.fill&&c.type!=='new'&&(!scope||by(D.branches,by(D.slots,c.slot).b).area===scope));if(!r.length)return'<div class="empty">لا توجد دورات توظيف مكتملة بعد.</div>';
+ return`<table><thead><tr><th>الشاغر</th><th>الفرع</th><th>الوظيفة</th><th>فُتح (الاستقالة)</th><th>أُغلق (التعيين)</th><th>الأيام الفعلية</th><th>المستهدف</th><th>النتيجة</th></tr></thead><tbody>${r.map(c=>{const s=by(D.slots,c.slot),e=elapsed(c);return`<tr><td>${s.code}</td><td>${esc(by(D.branches,s.b).name)}</td><td>${esc(by(D.titles,s.t).name)}</td><td>${c.open}</td><td>${c.close}</td><td><b>${e}</b></td><td>${c.target}</td><td>${e>c.target?'<b class="red">متأخر</b>':'في الوقت'}</td></tr>`}).join('')}</tbody></table>`}
+function set(){let h=`<h1>الإعدادات</h1><div class="tabs">${[['areas','المناطق ومديروها'],['br','الفروع'],['ti','الوظائف'],['bk','نسخ احتياطي']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div>`;
+ if(tab==='areas')h+=`<div class="card"><div class="ch"><h2>المناطق</h2><button class="p" id="addA">+ منطقة</button></div><div class="tw"><table><thead><tr><th>المنطقة</th><th>مدير المنطقة</th><th>الفروع</th><th></th></tr></thead><tbody>${D.areas.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.manager||'—')}</td><td>${D.branches.filter(b=>b.active&&b.area===a.id).map(b=>esc(b.name)).join('، ')||'—'}</td><td><button class="sm" data-ea="${a.id}">تعديل</button></td></tr>`).join('')}</tbody></table></div></div>`;
+ if(tab==='br')h+=`<div class="card"><div class="ch"><h2>الفروع</h2><button class="p" id="addB">+ فرع</button></div><div class="tw">${D.branches.length?`<table><thead><tr><th>الفرع</th><th>المنطقة</th><th>موظفون نشطون</th><th>الحالة</th><th></th></tr></thead><tbody>${D.branches.map(b=>`<tr><td><b>${esc(b.name)}</b></td><td>${esc(by(D.areas,b.area).name)}</td><td>${activeAs().filter(a=>a.b===b.id).length}</td><td>${b.active?'نشط':'مؤرشف'}</td><td>${b.active?`<button class="sm" data-eb="${b.id}">تعديل / نقل</button> <button class="sm dg" data-ab="${b.id}">أرشفة</button>`:`<button class="sm" data-rb="${b.id}">استعادة</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد فروع بعد.</div>'}</div></div><div class="note">الفروع تُؤرشف ولا تُحذف حتى يبقى سجل الموظفين سليمًا.</div>`;
+ if(tab==='ti')h+=`<div class="card"><div class="ch"><h2>الوظائف ومستهدف وقت التعيين</h2><button class="p" id="addT">+ وظيفة</button></div><div class="tw"><table><thead><tr><th>الوظيفة</th><th>المستهدف (أيام تقويمية)</th><th></th></tr></thead><tbody>${D.titles.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${t.t}</td><td><button class="sm" data-et="${t.id}">تعديل</button></td></tr>`).join('')}</tbody></table></div></div>`;
+ if(tab==='bk')h+=`<div class="card"><div class="ch"><h2>نسخ احتياطي و Excel</h2></div><div style="padding:16px;display:grid;gap:12px"><div class="note" style="margin:0">البيانات محفوظة في Google Sheet بتاع السيستم. صدّر نسخة بانتظام. الاستيراد بيحدّث <b>بدون مسح</b>: بيضيف الجداد ويعدّل الموجود، وما بيمسحش حاجة، وبينزّل نسخة JSON احتياطية قبل التطبيق.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="p" id="exXlsx">⬇ تنزيل Excel (.xlsx)</button><label><input type="file" id="impX" accept=".xlsx,.xls,.csv" style="display:none"><button class="p" onclick="this.previousElementSibling.click()">⬆ رفع Excel</button></label><button id="exp">تصدير نسخة (JSON)</button><button class="dg" id="rst">مسح كل البيانات</button></div><div id="impmsg"></div><div class="note" style="margin:0">ملف الرفع: نفس ملف التصدير، أو أي شيت فيه عواميد الفرع والوظيفة والكود (رقم = موظف، vacant = شاغر، Hold = هولد) زي ملف gfh.xlsx.</div></div></div>`;return h}
+function modal(title,fields,ok,onOk){const m=document.createElement('div');m.className='mb';m.innerHTML=`<div class="m"><div class="mh">${title}</div><div class="mbd">${fields}<div id="me"></div></div><div class="mf"><button data-c>إلغاء</button><button class="p" data-o>حفظ</button></div></div>`;document.body.appendChild(m);const g=n=>m.querySelector('[name='+n+']')?.value;m.querySelector('[data-c]').onclick=()=>m.remove();m.onmousedown=e=>{if(e.target===m)m.remove()};
+ m.querySelector('[data-o]').onclick=async()=>{try{await onOk(g,m);await save();m.remove();draw()}catch(e){if(e instanceof E)m.querySelector('#me').innerHTML=`<div class="err">${esc(e.message)}</div>`;else throw e}};const f=m.querySelector('input,select');f&&f.focus()}
+const F=(n,l,v='',t='text')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}"></label>`;
+const S=(n,l,o)=>`<label>${l}<select name="${n}">${o}</select></label>`;
+function bind(){const $$=(s,f)=>document.querySelectorAll(s).forEach(f);const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
+ $$('[data-t]',b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+ const fq=$('#fq');if(fq)fq.oninput=()=>{flt.q=fq.value;const p=fq.selectionStart;draw();const n=$('#fq');n.focus();n.setSelectionRange(p,p)};
+ const fb=$('#fb');if(fb)fb.onchange=()=>{flt.b=fb.value;draw()};const fs=$('#fs');if(fs)fs.onchange=()=>{flt.st=fs.value;draw()};
+ on('#addE',()=>addEmp());
+ $$('[data-a]',c=>c.onclick=()=>{scope=+c.dataset.a;page='dash';kpi='';flt={q:'',b:'',st:''};draw()});
+ $$('[data-k]',b=>b.onclick=()=>{kpi=b.dataset.k;draw()});
+ $$('[data-kb]',b=>b.onclick=()=>{kpi='';draw()});
+ $$('[data-rs]',b=>b.onclick=()=>modal('تسجيل استقالة',F('d','تاريخ الاستقالة',today(),'date')+F('r','السبب')+'<div class="note">سيُفتح الشاغر تلقائيًا ويبدأ عدّاد وقت التعيين من تاريخ الاستقالة.</div>',0,g=>resign(+b.dataset.rs,g('d'),g('r'))));
+ $$('[data-tr]',b=>b.onclick=()=>{const a=empAs(+b.dataset.tr);if(!a)return alert('الموظف غير نشط');modal('تعديل الفرع والوظيفة',S('b','الفرع',allBranchOpts(a.b))+S('t','الوظيفة',tOpts(a.t))+F('d','تاريخ السريان',today(),'date')+F('r','سبب النقل')+'<div class="note">لو مفيش شاغر متاح في الفرع والوظيفة الجديدة، هيتعمل شاغر جديد تلقائيًا ويزيد المطلوب بواحد. الشاغر القديم يرجع شاغر.</div>',0,g=>transfer(+b.dataset.tr,+g('b'),+g('t'),g('d'),g('r'))) });
+ $$('[data-rh]',b=>b.onclick=()=>{const a=lastAs(+b.dataset.rh);modal('إعادة تعيين',S('b','الفرع',brOpts(a.b))+S('t','الوظيفة',tOpts(a.t))+F('d','تاريخ التعيين',today(),'date'),0,g=>{const sl=D.slots.find(s=>s.b==g('b')&&s.t==g('t')&&!s.gone&&s.st!=='occupied');if(!sl)fail('لا يوجد شاغر مفتوح');fill(sl.id,+b.dataset.rh,g('d'),g('d'))})});
+ on('#setR',()=>reqM());$$('[data-er]',b=>b.onclick=()=>{const[x,y]=b.dataset.er.split('|').map(Number);reqM(x,y)});
+ $$('[data-sst]',el=>el.onchange=()=>{const s=by(D.slots,+el.dataset.sst),v=el.value;if(v===s.st)return;
+  if(v==='occupied'){el.value=s.st;if(s.st!=='occupied')addEmp(s);return}
+  if(v==='open'&&s.st==='occupied'){el.value=s.st;const a=slotAs(s.id);if(!a){alert('مفيش موظف على الشاغر ده');return}modal('استقالة الموظف',F('d','تاريخ الاستقالة',today(),'date')+F('r','السبب'),0,g=>resign(a.emp,g('d'),g('r')));return}
+  try{setStatus(s.id,v);save();draw()}catch(e){alert(e.message);draw()}});
+ $$('[data-hs]',b=>b.onclick=()=>{const s=by(D.slots,+b.dataset.hs);addEmp(s)});
+ $$('[data-pf]',el=>el.onclick=ev=>{ev.stopPropagation();prof=+el.dataset.pf;ptab='info';draw()});
+ $$('[data-pb]',b=>b.onclick=()=>{prof=0;ptab='info';draw()});
+ $$('[data-pt]',b=>b.onclick=()=>{ptab=b.dataset.pt;draw()});
+ $$('[data-pr]',b=>b.onclick=()=>{const a=empAs(+b.dataset.pr);if(!a)return;modal('ترقية الموظف',S('t','الوظيفة الجديدة',tOpts(a.t))+F('d','تاريخ السريان',today(),'date')+F('r','السبب'),0,g=>{const t=+g('t');if(!t)fail('اختر الوظيفة');if(t===a.t)fail('نفس الوظيفة');transfer(+b.dataset.pr,a.b,t,g('d'),g('r')||'ترقية')})});
+ $$('[data-mv]',b=>b.onclick=()=>{const a=empAs(+b.dataset.mv);if(!a)return;modal('نقل الموظف',S('b','الفرع الجديد',allBranchOpts(a.b))+F('d','تاريخ السريان',today(),'date')+F('r','السبب'),0,g=>{const bb=+g('b');if(!bb)fail('اختر الفرع');if(bb===a.b)fail('نفس الفرع');transfer(+b.dataset.mv,bb,a.t,g('d'),g('r')||'نقل')})});
+ $$('[data-addpen]',b=>b.onclick=()=>addPenalty(+b.dataset.addpen));
+ $$('[data-delpen]',b=>b.onclick=()=>{const x=+b.dataset.delpen;if(!confirm('حذف الجزاء نهائيًا؟'))return;D.ev=D.ev.filter(e=>e.id!==x);save();draw()});
+ on('#addA',()=>modal('إضافة منطقة',F('n','اسم المنطقة')+F('m','مدير المنطقة'),0,g=>{if(!g('n').trim())fail('الاسم مطلوب');if(D.areas.some(a=>a.name===g('n').trim()))fail('الاسم مستخدم');D.areas.push({id:id(),name:g('n').trim(),manager:g('m').trim()})}));
+ $$('[data-ea]',b=>b.onclick=()=>{const a=by(D.areas,+b.dataset.ea);modal('تعديل المنطقة',F('n','اسم المنطقة',a.name)+F('m','مدير المنطقة',a.manager),0,g=>{if(!g('n').trim())fail('الاسم مطلوب');a.name=g('n').trim();a.manager=g('m').trim()})});
+ const areaO=s=>D.areas.map(a=>`<option value="${a.id}" ${s==a.id?'selected':''}>${esc(a.name)}</option>`).join('');
+ on('#addB',()=>modal('إضافة فرع',F('n','اسم الفرع')+S('a','المنطقة',areaO()),0,g=>{const n=g('n').trim();if(!n)fail('الاسم مطلوب');if(D.branches.some(b=>b.name.toLowerCase()===n.toLowerCase()))fail('اسم الفرع مستخدم');D.branches.push({id:id(),name:n,area:+g('a'),active:true})}));
+ $$('[data-eb]',b=>b.onclick=()=>{const x=by(D.branches,+b.dataset.eb);modal('تعديل / نقل فرع',F('n','اسم الفرع',x.name)+S('a','المنطقة',areaO(x.area))+'<div class="note">نقل الفرع لا يغيّر سجل الموظفين.</div>',0,g=>{x.name=g('n').trim()||x.name;x.area=+g('a')})});
+ $$('[data-ab]',b=>b.onclick=()=>{const x=by(D.branches,+b.dataset.ab);if(activeAs().some(a=>a.b===x.id))return alert('الفرع به موظفون نشطون. انقلهم أو سجّل استقالتهم أولًا.');if(!confirm('أرشفة الفرع؟ تُلغى شواغره المفتوحة ويبقى السجل التاريخي.'))return;D.slots.filter(s=>s.b===x.id&&!s.gone).forEach(s=>{s.gone=1;const c=cyOpen(s.id);if(c){c.close=today();c.cancel=1}});x.active=false;save();draw()});
+ $$('[data-rb]',b=>b.onclick=()=>{const x=by(D.branches,+b.dataset.rb);x.active=true;D.titles.forEach(t=>{const n=D.plan[x.id+'|'+t.id];if(n)setReq(x.id,t.id,n)});save();draw()});
+ on('#addT',()=>modal('إضافة وظيفة',F('n','اسم الوظيفة')+F('t','المستهدف (أيام)',15,'number'),0,g=>{if(!g('n').trim())fail('الاسم مطلوب');D.titles.push({id:id(),name:g('n').trim(),t:+g('t')||15})}));
+ $$('[data-et]',b=>b.onclick=()=>{const t=by(D.titles,+b.dataset.et);modal('تعديل وظيفة',F('n','اسم الوظيفة',t.name)+F('t','المستهدف (أيام)',t.t,'number')+'<div class="note">المستهدف الجديد يسري على الشواغر التي تُفتح لاحقًا.</div>',0,g=>{t.name=g('n').trim()||t.name;t.t=+g('t')||t.t})});
+ on('#exp',()=>dl(JSON.stringify(D),'mensclub_backup_'+today()+'.json','application/json'));
+  on('#exXlsx',exportXlsx);
+  const ix=$('#impX');if(ix)ix.onchange=()=>impExcel(ix);
+ on('#rst',()=>{if(confirm('مسح كل البيانات نهائيًا؟ صدّر نسخة أولًا.')&&confirm('تأكيد أخير')){D=seed();save();draw()}})}
+// ---- Excel (xlsx) export / import — بدون أي مكتبات خارجية
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const xesc=s=>esc(String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''));
+const xnorm=s=>String(s==null?'':s).toLowerCase().replace(/[\u064B-\u0652\u0640\u200C\u200D]/g,'').replace(/[^a-z0-9\u0621-\u064A]+/g,'');
+const colLetter=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26|0}return s};
+const colNum=ref=>{const s=String(ref||'').replace(/[^A-Za-z]/g,'').toUpperCase();let n=0;for(const ch of s)n=n*26+(ch.charCodeAt(0)-64);return n};
+let CRC_T=null;
+function crc32(u8){if(!CRC_T){CRC_T=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_T[i]=c>>>0}}
+ let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder(),parts=[],central=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+  const lh=new Uint8Array(30+nm.length),lv=new DataView(lh.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,nm.length,true);lv.setUint16(28,0,true);lh.set(nm,30);
+  parts.push(lh,data);
+  const ch=new Uint8Array(46+nm.length),cv=new DataView(ch.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,nm.length,true);cv.setUint32(42,off,true);ch.set(nm,46);
+  central.push(ch);off+=lh.length+data.length}
+ const csize=central.reduce((a,b)=>a+b.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,csize,true);ev.setUint32(16,off,true);
+ const all=[...parts,...central,end],total=all.reduce((a,b)=>a+b.length,0),out=new Uint8Array(total);let p=0;for(const a of all){out.set(a,p);p+=a.length}return out}
+function xlSheet(rows){const body=rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{if(v===null||v===undefined||v==='')return '';
+ const ref=colLetter(ci+1)+(ri+1),st=ri===0?' s="1"':'';
+ return (typeof v==='number'&&isFinite(v))?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`}).join('')}</row>`).join('');
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>${body}</sheetData></worksheet>`}
+function xlsxBuild(sheets){const n=sheets.length;
+ const over=sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('');
+ const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${over}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+ const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+ const wbs=sheets.map((s,i)=>`<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('');
+ const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${wbs}</sheets></workbook>`;
+ const wbr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${n+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`;
+ const files=[{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wbr},{name:'xl/styles.xml',data:styles}];
+ sheets.forEach((s,i)=>files.push({name:`xl/worksheets/sheet${i+1}.xml`,data:xlSheet(s.rows)}));
+ return zipStore(files)}
+function dlb(u8,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function exportXlsx(){
+ const dataRows=[['كود المنطقة','مدير المنطقة','الفرع','الوظيفة','الكود','الموظف','الهاتف','تاريخ التعيين','الحالة']];
+ const slots=D.slots.filter(s=>!s.gone).sort((x,y)=>{const X=by(D.branches,x.b)||{name:'',area:0},Y=by(D.branches,y.b)||{name:'',area:0};return (X.area-Y.area)||String(X.name).localeCompare(String(Y.name),'ar')||(x.t-y.t)});
+ for(const s of slots){const b=by(D.branches,s.b)||{name:'',area:0},a=by(D.areas,b.area)||{name:'',manager:''},t=by(D.titles,s.t)||{name:''};
+  const as=slotAs(s.id),e=as?by(D.emps,as.emp):null,occ=s.st==='occupied';
+  dataRows.push([a.name,a.manager||'',b.name,t.name,occ&&e?e.code:(s.st==='on_hold'?'Hold':'vacant'),occ&&e?e.name:'',occ&&e?(e.phone||''):'',as?as.hire:'',occ?'نشط':(s.st==='on_hold'?'Hold':'شاغر')])}
+ const planRows=[['المنطقة','الفرع','الوظيفة','المطلوب','الفعلي','Hold','شاغر','العجز']];
+ const bs=D.branches.filter(b=>b.active).sort((x,y)=>(x.area-y.area)||String(x.name).localeCompare(String(y.name),'ar'));
+ for(const b of bs)for(const t of D.titles){const k=b.id+'|'+t.id;if(D.plan[k]===undefined)continue;
+  const c=cnt(s=>s.b===b.id&&s.t===t.id),a=by(D.areas,b.area)||{name:''};
+  planRows.push([a.name,b.name,t.name,D.plan[k],c.act,c.hold,c.open,Math.max(0,D.plan[k]-c.act-c.hold)])}
+ const sm=[['المنطقة','مدير المنطقة','المطلوب','الفعلي','Hold','شاغر','العجز','نسبة الإشغال','نسبة العجز']];
+ for(const a of D.areas){const s=stats(a.id);sm.push([a.name,a.manager||'',s.req,s.act,s.hold,s.open,s.gap,s.fill+'%',s.gp+'%'])}
+ const tt=stats(0);sm.push(['الإجمالي','',tt.req,tt.act,tt.hold,tt.open,tt.gap,tt.fill+'%',tt.gp+'%']);
+ const u8=xlsxBuild([{name:'البيانات',rows:dataRows},{name:'القوى العاملة',rows:planRows},{name:'ملخص المناطق',rows:sm}]);
+ dlb(u8,'mensclub_workforce_'+today()+'.xlsx',XLSX_MIME)}
+// ---- قراءة xlsx
+function zipIndex(buf){const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);let eo=-1;
+ for(let i=buf.length-22;i>=0&&i>=buf.length-65558;i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break}}
+ if(eo<0)throw new Error('الملف مش بصيغة xlsx صالحة');
+ const n=dv.getUint16(eo+10,true),cd=dv.getUint32(eo+16,true),map=new Map(),dec=new TextDecoder('utf-8');let p=cd;
+ for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;
+  const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  map.set(dec.decode(buf.subarray(p+46,p+46+nl)).toLowerCase(),{method,csize,lo});p+=46+nl+el+cl}
+ return map}
+async function zipRead(buf,idx,name){const e=idx.get(name.toLowerCase());if(!e)throw new Error('جزء مفقود في الملف: '+name);
+ const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength),nl=dv.getUint16(e.lo+26,true),el=dv.getUint16(e.lo+28,true),st=e.lo+30+nl+el,raw=buf.subarray(st,st+e.csize);
+ if(e.method===0)return raw;
+ if(e.method!==8)throw new Error('طريقة ضغط غير مدعومة');
+ const ds=new DecompressionStream('deflate-raw');
+ return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer())}
+function sheetToRows(xml,shared){const doc=new DOMParser().parseFromString(xml,'application/xml'),rows=[];
+ for(const row of doc.getElementsByTagName('row')){const r=(+row.getAttribute('r'))||rows.length+1,cells=[];
+  for(const c of row.getElementsByTagName('c')){const ci=colNum(c.getAttribute('r'))-1;if(ci<0)continue;
+   const t=c.getAttribute('t');let v='';
+   if(t==='inlineStr')v=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
+   else{const vn=c.getElementsByTagName('v')[0];v=vn?vn.textContent:'';
+    if(t==='s')v=shared[+v]||'';else if(t==='b')v=v==='1'?'TRUE':'FALSE'}
+   cells[ci]=v}
+  rows[r-1]=cells}
+ const out=[];for(let i=0;i<rows.length;i++)out.push(rows[i]||[]);return out}
+async function readXlsxRows(buf){const idx=zipIndex(buf),dec=new TextDecoder('utf-8');
+ const wb=dec.decode(await zipRead(buf,idx,'xl/workbook.xml')),rel=dec.decode(await zipRead(buf,idx,'xl/_rels/workbook.xml.rels'));
+ const wdoc=new DOMParser().parseFromString(wb,'application/xml'),sh=wdoc.getElementsByTagName('sheet')[0];
+ let target='worksheets/sheet1.xml';
+ if(sh){const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+  const rdoc=new DOMParser().parseFromString(rel,'application/xml');
+  for(const r of rdoc.getElementsByTagName('Relationship'))if(r.getAttribute('Id')===rid){target=r.getAttribute('Target');break}}
+ target=target.replace(/^\/?xl\//,'').replace(/^\//,'');
+ const sheetXml=dec.decode(await zipRead(buf,idx,'xl/'+target)),shared=[];
+ if(idx.has('xl/sharedstrings.xml')){const ss=new DOMParser().parseFromString(dec.decode(await zipRead(buf,idx,'xl/sharedstrings.xml')),'application/xml');
+  for(const si of ss.getElementsByTagName('si')){let s='';for(const t of si.getElementsByTagName('t'))s+=t.textContent;shared.push(s)}}
+ return sheetToRows(sheetXml,shared)}
+function readSpreadsheetML(text){const doc=new DOMParser().parseFromString(text,'application/xml');
+ const ws=doc.getElementsByTagName('Worksheet')[0]||doc.getElementsByTagNameNS('urn:schemas-microsoft-com:office:spreadsheet','Worksheet')[0];
+ if(!ws)throw new Error('ملف Excel غير مقروء');
+ const table=ws.getElementsByTagName('Table')[0]||ws.getElementsByTagNameNS('urn:schemas-microsoft-com:office:spreadsheet','Table')[0];
+ const rows=[];if(!table)return rows;let ri=0;
+ for(const row of table.getElementsByTagName('Row')){
+  const ridx=row.getAttribute('ss:Index')||row.getAttributeNS('urn:schemas-microsoft-com:office:spreadsheet','Index');if(ridx)ri=+ridx-1;
+  const cells=[];let ci=0;
+  for(const c of row.getElementsByTagName('Cell')){
+   const cidx=c.getAttribute('ss:Index')||c.getAttributeNS('urn:schemas-microsoft-com:office:spreadsheet','Index');if(cidx)ci=+cidx-1;
+   const d=c.getElementsByTagName('Data')[0];cells[ci]=d?d.textContent:'';ci++}
+  rows[ri]=cells;ri++}
+ return rows}
+function parseCsv(text){text=String(text||'').replace(/^\uFEFF/,'');const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+  else if(ch==='"')q=true;
+  else if(ch===','||ch==='\t'){row.push(cell);cell=''}
+  else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+  else if(ch!=='\r')cell+=ch}
+ row.push(cell);if(row.length>1||row[0]!=='')rows.push(row);return rows}
+const XHDR={area:['productionlinesalesarea','كودالمنطقة','المنطقة','منطقة','areacode','area'],manager:['مديرالمنطقة','areamanager','manager','المدير'],branch:['productbranch','الفرع','فرع','branch','الفرعالفرع'],title:['tittle','title','الوظيفة','وظيفة','job','jobtitle','position'],code:['code','الكود','كود','كودالموظف','employeecode'],name:['name','الموظف','الاسم','اسمالموظف','employeename','الموظفبالكامل'],date:['transferhiringdate','تاريخالتعيين','تاريخالتوظيف','hiredate','hire','startdate','date'],status:['status','الحالة','حالة'],phone:['phone','الهاتف','الموبايل','mobile','رقمالهاتف']};
+function xHeaderKey(s){const n=xnorm(s);for(const k in XHDR)if(XHDR[k].includes(n))return k;return ''}
+function xFindHeader(rows){for(let i=0;i<Math.min(rows.length,15);i++){const map={};let hits=0;
+  (rows[i]||[]).forEach((c,ci)=>{const k=xHeaderKey(c);if(k&&map[k]===undefined){map[k]=ci;hits++}});
+  if(map.branch!==undefined&&(map.code!==undefined||map.name!==undefined)&&hits>=3)return{row:i,map}}
+ return null}
+function normDate(v){const s=String(v==null?'':v).trim();if(!s)return '';
+ if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+ if(/^\d+(\.\d+)?$/.test(s)){const n=+s;if(n>20000&&n<80000)return new Date(Date.UTC(1899,11,30)+Math.round(n)*864e5).toISOString().slice(0,10);return ''}
+ const m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s);
+ if(m){const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(Date.UTC(y,mo-1,d));if(!isNaN(dt.getTime()))return dt.toISOString().slice(0,10)}
+ return ''}
+function xRecords(rows){const hdr=xFindHeader(rows),map=hdr?hdr.map:{area:0,branch:1,code:2,name:3,title:4,date:5},start=hdr?hdr.row+1:0,out=[];
+ for(let i=start;i<rows.length;i++){const r=rows[i]||[],get=k=>map[k]===undefined?'':String(r[map[k]]==null?'':r[map[k]]).trim();
+  let areaRaw=get('area'),manager=get('manager'),branch=get('branch'),title=get('title'),code=get('code'),name=get('name'),date=get('date'),status=get('status'),phone=get('phone');
+  if(!branch&&!code&&!name&&!title&&!areaRaw)continue;
+  if(!branch)continue;
+  let area='';
+  const mm=/^\s*([A-Za-z]{1,3}\s*\d+)\s*[-–—:]\s*(.*)$/.exec(areaRaw);
+  if(mm){area=mm[1].replace(/\s+/g,'').toUpperCase();if(!manager)manager=mm[2].trim()}
+  else if(/^[A-Za-z]{1,3}\s*\d+$/.test(areaRaw))area=areaRaw.replace(/\s+/g,'').toUpperCase();
+  else if(areaRaw&&!manager)manager=areaRaw;
+  code=code.replace(/\.0+$/,'').trim();
+  const cs=xnorm(code);let kind;
+  if(!code){const st=xnorm(status);kind=/vacant|شاغر|فاضي/.test(st)?'vacant':/hold|هولد|معلق/.test(st)?'hold':'active'}
+  else if(/^\d+$/.test(code))kind='active';
+  else if(/^(vacant|شاغر|فاضي|vac)$/.test(cs))kind='vacant';
+  else if(/^(hold|هولد|معلق|onhold)$/.test(cs))kind='hold';
+  else kind='active';
+  if(kind==='active'&&!name&&!code)continue;
+  out.push({area,manager,branch,title,code:kind==='active'?code:'',name,date:normDate(date),kind,phone})}
+ return out}
+async function fileRows(file){const buf=new Uint8Array(await file.arrayBuffer());
+ if(buf[0]===0xD0&&buf[1]===0xCF&&buf[2]===0x11&&buf[3]===0xE0)throw new Error('ملف .xls قديم غير مدعوم — افتحه في Excel واعمله حفظ باسم .xlsx');
+ const head=new TextDecoder('utf-8').decode(buf.subarray(0,4));
+ if(head.startsWith('PK'))return readXlsxRows(buf);
+ const txt=new TextDecoder('utf-8').decode(buf);
+ if(/<\?xml[\s\S]*<Workbook|<\w+:Workbook/i.test(txt))return readSpreadsheetML(txt);
+ if(/</.test(head))throw new Error('صيغة الملف غير مدعومة — استخدم xlsx أو csv');
+ return parseCsv(txt)}
+function recSummary(recs){const act=recs.filter(r=>r.kind==='active'),vac=recs.filter(r=>r.kind==='vacant').length,hold=recs.filter(r=>r.kind==='hold').length;
+ const areas=[...new Set(recs.map(r=>r.area).filter(Boolean))],branches=[...new Set(recs.map(r=>xnorm(r.branch)).filter(Boolean))].length;
+ return `• ${act.length} موظف\n• ${vac} شاغر\n• ${hold} Hold\n• ${branches} فرع\n• المناطق: ${areas.join('، ')||'—'}`}
+function applyImport(recs){
+ const st={empNew:0,empUpd:0,moved:0,slotsNew:0,changes:0,skip:0,unknown:new Set()};
+ const TMAP={'مديرفرع':'Store Manager','مساعدمديرفرع':'Assist Store Manager','مشرفمبيعات':'Sales Supervisor','مندوبمبيعات':'Sales Representative'};
+ const areaCache=new Map(),branchCache=new Map(),titleCache=new Map(),used=new Set();
+ const genCode=()=>{let n=D.emps.length+1,c;do{c='E'+String(n++).padStart(5,'0')}while(D.emps.some(x=>x.code===c));return c};
+ const ensureArea=(code,manager)=>{if(!code)return 0;const key=String(code).trim().toUpperCase();
+  if(areaCache.has(key))return areaCache.get(key);
+  const a=D.areas.find(x=>String(x.name).trim().toUpperCase()===key);
+  if(!a){st.unknown.add(key);return 0}
+  if(manager&&manager!==a.manager)a.manager=manager;
+  areaCache.set(key,a.id);return a.id};
+ const ensureBranch=(name,areaId)=>{const key=xnorm(name);
+  if(branchCache.has(key)){const b=by(D.branches,branchCache.get(key));if(b&&areaId&&b.area!==areaId)b.area=areaId;return b.id}
+  let b=D.branches.find(x=>xnorm(x.name)===key);
+  if(!b){b={id:id(),name:String(name).trim(),area:areaId||0,active:true};D.branches.push(b)}
+  else{if(!b.active)b.active=true;if(areaId&&b.area!==areaId)b.area=areaId}
+  branchCache.set(key,b.id);return b.id};
+ const ensureTitle=name=>{let n=String(name||'').trim()||'Sales Representative';
+  n=TMAP[xnorm(n)]||n;const key=xnorm(n);
+  if(titleCache.has(key))return titleCache.get(key);
+  let t=D.titles.find(x=>xnorm(x.name)===key);
+  if(!t){t={id:id(),name:n,t:15};D.titles.push(t)}
+  titleCache.set(key,t.id);return t.id};
+ const impDate=(d,min)=>{let x=d||today();if(x>today())x=today();if(min&&x<min)x=min;return x};
+ const place=(e,b,t,date)=>{let a=empAs(e.id);if(a)return 'same';
+  const d=impDate(date,'');
+  const free=()=>D.slots.find(s=>!s.gone&&s.b===b&&s.t===t&&s.st==='open')||D.slots.find(s=>!s.gone&&s.b===b&&s.t===t&&s.st==='on_hold');
+  let slot=free();
+  try{if(!slot)throw new E('لا يوجد شاغر');fill(slot.id,e.id,d,d);return 'hired'}
+  catch(err){const cur=D.slots.filter(s=>!s.gone&&s.b===b&&s.t===t).length;setReq(b,t,cur+1,today());
+   const ns=D.slots.filter(s=>!s.gone&&s.b===b&&s.t===t&&s.st!=='occupied').pop();
+   if(!ns)throw err;fill(ns.id,e.id,d,d);return 'hired'}};
+ const groups=new Map();
+ for(const r of recs){let areaId=ensureArea(r.area,r.manager);
+  if(!areaId&&!r.area){const ex=D.branches.find(x=>xnorm(x.name)===xnorm(r.branch));if(ex)areaId=ex.area}
+  if(!areaId){st.skip++;continue}
+  const b=ensureBranch(r.branch,areaId),t=ensureTitle(r.title),k=b+'|'+t;
+  const g=groups.get(k)||{b,t,active:[],vacant:0,hold:0};
+  if(r.kind==='active')g.active.push({...r,b,t});else if(r.kind==='hold')g.hold++;else g.vacant++;
+  groups.set(k,g)}
+ for(const g of groups.values())for(const rec of g.active){
+  try{const code=String(rec.code||'').replace(/\.0+$/,'').trim();
+   let e=code?D.emps.find(x=>xnorm(x.code)===xnorm(code)):null;
+   if(e&&used.has(e.id))continue;
+   if(e){used.add(e.id);
+    let changed=false;const nm=String(rec.name||'').trim();
+    if(nm&&nm!=='بدون اسم'&&nm!==e.name){e.name=nm;changed=true}
+    if(rec.phone&&rec.phone!==(e.phone||'')){e.phone=rec.phone;changed=true}
+    const a=empAs(e.id);
+    if(a&&a.b===rec.b&&a.t===rec.t){if(changed)st.empUpd++;continue}
+    if(a){transfer(e.id,rec.b,rec.t,impDate(rec.date,a.start),'استيراد Excel');st.moved++}
+    else{place(e,rec.b,rec.t,rec.date);st.empUpd++}}
+   else{const e2={id:id(),code:code||genCode(),name:String(rec.name||'').trim()||'بدون اسم',phone:rec.phone||'',nid:''};
+    if(D.emps.some(x=>xnorm(x.code)===xnorm(e2.code)))e2.code=genCode();
+    D.emps.push(e2);
+    try{place(e2,rec.b,rec.t,rec.date)}catch(err){D.emps.pop();throw err}
+    used.add(e2.id);st.empNew++}}
+  catch(err){st.skip++}}
+ for(const g of groups.values()){
+  let all=D.slots.filter(s=>!s.gone&&s.b===g.b&&s.t===g.t);
+  if(D.plan[g.b+'|'+g.t]===undefined&&all.length)D.plan[g.b+'|'+g.t]=all.length;
+  let free=all.filter(s=>s.st!=='occupied');
+  const need=(g.hold+g.vacant)-free.length;
+  if(need>0){const cur=all.length;try{setReq(g.b,g.t,cur+need,today());st.slotsNew+=need}catch(err){}
+   all=D.slots.filter(s=>!s.gone&&s.b===g.b&&s.t===g.t);free=all.filter(s=>s.st!=='occupied')}
+  free.forEach((s,i)=>{const target=i<g.hold?'on_hold':'open';
+   if(s.st!==target){try{setStatus(s.id,target);st.changes++}catch(err){}}})}
+ return {st,lines:[
+  `موظفين جداد: ${st.empNew}`,
+  `موظفين اتحدّثوا: ${st.empUpd}`,
+  `موظفين اتنقلوا: ${st.moved}`,
+  `شواغر جديدة: ${st.slotsNew}`,
+  `تغييرات حالة: ${st.changes}`,
+  ...(st.skip?[`صفوف اتخطّت: ${st.skip}`]:[]),
+  ...(st.unknown.size?[`مناطق غير معتمدة اتخطّت: ${[...st.unknown].join('، ')}`]:[])
+ ]}}
+async function impExcel(input){const f=input.files&&input.files[0];if(!f)return;
+ const msg=$('#impmsg');if(msg)msg.innerHTML='<div class="note" style="margin:0">⏳ جاري قراءة الملف...</div>';
+ try{const rows=await fileRows(f),recs=xRecords(rows);
+  if(!recs.length)throw new Error('مفيش صفوف بيانات في الملف');
+  if(!confirm('الملف فيه:\n'+recSummary(recs)+'\n\nهيتعمل تحديث بدون مسح (بيضيف ويعدّل بس). نكمل؟')){if(msg)msg.innerHTML='';return}
+  dl(JSON.stringify(D),'mensclub_backup_before_import_'+today()+'.json','application/json');
+  const r=applyImport(recs);
+  await save();draw();
+  alert('تم الاستيراد ✅\n'+r.lines.join('\n'));}
+ catch(e){const m='تعذر الاستيراد: '+((e&&e.message)||e);if(msg)msg.innerHTML='<div class="err" style="margin:0">'+esc(m)+'</div>';else alert(m)}
+ finally{input.value=''}}
+function dl(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+function reqM(b,t){modal('تحديد المطلوب',S('b','الفرع',brOpts(b))+S('t','الوظيفة',tOpts(t))+F('n','العدد المطلوب',D.plan[b+'|'+t]??1,'number')+F('d','تاريخ السريان',today(),'date')+'<div class="note">زيادة العدد تنشئ شواغر جديدة بأرقام ثابتة. تقليله يلغي الشواغر المفتوحة فقط.</div>',0,g=>{if(!g('b')||!g('t'))fail('اختر الفرع والوظيفة');setReq(+g('b'),+g('t'),g('n'),g('d'))})}
+function addEmp(slot){const bs=D.branches.filter(b=>b.active);if(!bs.length){alert('أضف فرعًا أولًا من الإعدادات');return}
+ modal(slot?'تعيين في الشاغر '+slot.code:'إضافة موظف',F('code','كود الموظف (اختياري)')+F('name','الاسم بالكامل')+F('phone','الهاتف')+F('nid','الرقم القومي')+(slot?`<input type="hidden" name="b" value="${slot.b}"><input type="hidden" name="t" value="${slot.t}">`:S('b','الفرع',brOpts())+S('t','الوظيفة',tOpts()))+F('date','تاريخ التعيين',today(),'date'),0,(g)=>{const c=hire({code:g('code'),name:g('name'),phone:g('phone'),nid:g('nid'),b:+g('b'),t:+g('t'),date:g('date'),slot:slot?slot.id:0});alert('تم التعيين في الشاغر '+c)})}
+boot();
+</script></body></html>

@@ -50,7 +50,7 @@ input,select{font:inherit;padding:8px 12px;border:1px solid var(--line);border-r
 'use strict';
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyLRoqo4FuOKSEjKQAXsSgI8EoGipQDdgKPhRvuNmr9_dON1cSKQi76x9d_raRs9vV7bw/exec';const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST={occupied:'نشط',open:'استقالة',on_hold:'هولد'};
-let D;function seed(){return{seq:6,areas:[1,2,3,4,5].map(i=>({id:i,name:'المنطقة '+i,manager:''})),branches:[],titles:[{id:1,name:'مندوب مبيعات',t:15},{id:2,name:'مشرف مبيعات',t:15},{id:3,name:'مساعد مدير فرع',t:30},{id:4,name:'مدير فرع',t:30}],plan:{},slots:[],emps:[],as:[],cy:[],ev:[]}}
+let D;function seed(){return{seq:6,areas:[1,2,3,4,5].map(i=>({id:i,name:'المنطقة '+i,manager:''})),branches:[],titles:[{id:1,name:'Sales Representative',t:15},{id:2,name:'Sales Supervisor',t:15},{id:3,name:'Assist Store Manager',t:30},{id:4,name:'Store Manager',t:30}],plan:{},slots:[],emps:[],as:[],cy:[],ev:[]}}
 let NET={ok:false,msg:''};
 function connBadge(){const el=$('#wfconn');if(!el)return;el.textContent=NET.ok?'🟢 متصل بالسيرفر':NET.msg?('🔴 '+NET.msg):'⏳ بنفحص الاتصال...';el.className='wfconn '+(NET.ok?'on':(NET.msg?'off':''))}
 async function call(action,payload){

@@ -1148,7 +1148,14 @@ const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${esc(v)||"—"}</b></div>`
 function waLink(r,txt){const n=(r.whatsapp||r.phone||"").replace(/\D/g,"").replace(/^0/,"");return "https://wa.me/20"+n+"?text="+encodeURIComponent(txt)}
 const fd=()=>{const e=document.querySelector("#wd");if(!e||!e.value)return"........";const p=e.value.split("-");return p[2]+"/"+p[1]+"/"+p[0]};
 function wdUpd(){$("#wdw").classList.toggle("hide",!["Preparing docs","Hired"].includes(waSel));$("#wdl").textContent=waSel==="Hired"?T("ميعاد أول يوم:","First day:"):T("آخر ميعاد لتسليم الأوراق:","Documents deadline:")}
-function waText(r,st){const t=(TPL.find(x=>x.status===st)||{}).text||"";return t.replace(/\{name\}/g,(r.name||"").split(" ")[0]).replace(/\{branch\}/g,r.branch||"").replace(/\{position\}/g,r.position||"").replace(/\{deadline\}/g,fd()).replace(/\{startdate\}/g,fd())}
+function tfUpd(){const on=waSel==="Test Floor";const b=$("#wftf");if(b)b.classList.toggle("hide",!on)}
+function waText(r,st){
+ const t=(TPL.find(x=>x.status===st)||{}).text||"";
+ const mgr=($("#wfmgr")?$("#wfmgr").value:(r._mgr||""));
+ const mgrPhone=($("#wfmgrph")?$("#wfmgrph").value:(r._mgrPhone||""));
+ const mgrMap=($("#wfmap")?$("#wfmap").value:(r._mgrMap||""));
+ return t.replace(/\{name\}/g,(r.name||"").split(" ")[0]).replace(/\{fullname\}/g,r.name||"").replace(/\{branch\}/g,r.branch||"").replace(/\{position\}/g,DV(r,"position")||r.position||"").replace(/\{deadline\}/g,fd()).replace(/\{startdate\}/g,fd()).replace(/\{manager\}/g,mgr).replace(/\{managerphone\}/g,mgrPhone).replace(/\{branchmap\}/g,mgrMap);
+}
 function openDt(row){
  const r=ROWS.find(x=>x._row===row);if(!r)return;OPEN_ROW=row;waSel=WA.includes(r.Status)?r.Status:"Rejected";
  const sel=hrById(r._hr);
@@ -1175,7 +1182,15 @@ function openDt(row){
  <h3>${T("أقرب 5 فروع للمتقدم","Nearest 5 branches")}</h3>${hasGeo(r)?` — <a href="${gpoint(r.lat,r.lng)}" target="_blank" rel="noopener" style="font-size:12px;text-decoration:none">📍 ${T("موقع المتقدم على Google Maps","Applicant on Google Maps")}</a>`:""}<div id="nearbox">${nearHTML(r)}</div>
   ${hasGeo(r)?`<iframe title="Google Maps" src="https://www.google.com/maps?q=${encodeURIComponent(r.lat+","+r.lng)}&z=13&output=embed" style="width:100%;height:170px;border:0;border-radius:8px;margin-top:8px" loading="lazy"></iframe>`:""}
  <h3>${T("تعليق الموارد البشرية","HR comment")}</h3><div id="rejbox" class="rejbox${r.Status==="Rejected"?"":" hide"}"><div class="rej-t">${T("سبب الرفض — اختار واحد:","Rejection reason — pick one:")}</div><div class="rej-chips">${REJ.map(x=>`<span class="rejchip${r.HRComment===x?" on":""}" data-r="${esc(x)}">${esc(x)}</span>`).join("")}</div></div><textarea id="hc" style="width:100%;min-height:80px" placeholder="${T("اكتب تعليقك هنا...","Write your comment...")}">${esc(r.HRComment)}</textarea><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" id="hcs">${T("حفظ التعليق","Save comment")}</button><span id="hcm" style="font-size:13px;color:var(--grn)"></span></div>
- <div class="wa"><h3>${T("رسالة واتساب","WhatsApp message")}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${WA.map(k=>`<span class="chip ${k===waSel?"on":""}" data-w="${k}">${wlT(k)}</span>`).join("")}</div><div id="wdw" class="hide" style="margin-top:8px"><span id="wdl"></span> <input type="date" id="wd"></div><textarea id="wt">${esc(waText(r,waSel))}</textarea><button class="btn r" id="ws" style="width:100%;margin-top:8px">${T("فتح واتساب وتحديث الحالة","Open WhatsApp & update status")}</button></div>`;
+ <div class="wa"><h3>${T("رسالة واتساب","WhatsApp message")}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${WA.map(k=>`<span class="chip ${k===waSel?"on":""}" data-w="${k}">${wlT(k)}</span>`).join("")}</div><div id="wdw" class="hide" style="margin-top:8px"><span id="wdl"></span> <input type="date" id="wd"></div>
+  <div id="wftf" class="hide" style="margin-top:10px;padding:10px;border:1px solid #ead7d7;border-radius:12px;background:#fff8f8">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px"><b style="font-size:13px">${T("بيانات بطاقة الترشيح للفرع","Branch referral card details")}</b><button class="btn" id="wfPull" style="padding:6px 10px;font-size:12px">${T("جِب من الشواغر","Fetch from workforce")}</button></div>
+    <label style="font-size:12px;font-weight:700">${T("اسم مدير الفرع","Branch manager name")}</label><input id="wfmgr" value="${esc(r._mgr||"")}" style="width:100%;margin:4px 0 8px;padding:10px;border:1px solid #ddd;border-radius:10px">
+    <label style="font-size:12px;font-weight:700">${T("رقم هاتف مدير الفرع","Branch manager phone")}</label><input id="wfmgrph" value="${esc(r._mgrPhone||"")}" style="width:100%;margin:4px 0 8px;padding:10px;border:1px solid #ddd;border-radius:10px">
+    <label style="font-size:12px;font-weight:700">${T("موقع الفرع (Google Maps)","Branch location (Google Maps)")}</label><input id="wfmap" value="${esc(r._mgrMap||"")}" placeholder="https://maps.google.com/..." style="width:100%;margin:4px 0 0;padding:10px;border:1px solid #ddd;border-radius:10px">
+    <div id="wfmgrmsg" class="hint" style="margin-top:8px"></div>
+  </div>
+  <textarea id="wt">${esc(waText(r,waSel))}</textarea><button class="btn r" id="ws" style="width:100%;margin-top:8px">${T("فتح واتساب وتحديث الحالة","Open WhatsApp & update status")}</button></div>`;
  $("#dt").classList.add("on");$("#cl").onclick=()=>$("#dt").classList.remove("on");
  $("#bs").onchange=e=>setBranch(r,e.target.value);
  $("#ss").onchange=e=>setStatus(r,e.target.value);
@@ -1209,8 +1224,33 @@ function openDt(row){
   };
  getPhoto(r).then(p=>{if(p&&OPEN_ROW===row){const av=$("#av");if(av){av.textContent="";const im=document.createElement("img");im.src=p;im.alt="";im.style.cssText="width:100%;height:100%;object-fit:cover";av.appendChild(im)}}}).catch(()=>{});
  $$("#rejbox .rejchip").forEach(c=>c.onclick=()=>{const hc=$("#hc");hc.value=c.dataset.r;$$("#rejbox .rejchip").forEach(x=>x.classList.toggle("on",x===c));hc.focus()});
- document.querySelectorAll("[data-w]").forEach(c=>c.onclick=()=>{waSel=c.dataset.w;document.querySelectorAll("[data-w]").forEach(x=>x.classList.toggle("on",x===c));$("#wt").value=waText(r,waSel);wdUpd()});
- wdUpd();$("#wd").oninput=()=>{$("#wt").value=waText(r,waSel)};
+ const syncTf=()=>{if($("#wfmgr"))r._mgr=$("#wfmgr").value; if($("#wfmgrph"))r._mgrPhone=$("#wfmgrph").value; if($("#wfmap"))r._mgrMap=$("#wfmap").value; $("#wt").value=waText(r,waSel);};
+ document.querySelectorAll("[data-w]").forEach(c=>c.onclick=()=>{waSel=c.dataset.w;document.querySelectorAll("[data-w]").forEach(x=>x.classList.toggle("on",x===c));$("#wt").value=waText(r,waSel);wdUpd();tfUpd()});
+ wdUpd();tfUpd();$("#wd").oninput=()=>{$("#wt").value=waText(r,waSel)};
+ ["wfmgr","wfmgrph","wfmap"].forEach(id=>{const el=$("#"+id); if(el) el.oninput=syncTf;});
+ const wfPull=$("#wfPull"); if(wfPull) wfPull.onclick=async()=>{
+  const msg=$("#wfmgrmsg"); msg.textContent=T("جارِ البحث في نظام الشواغر...","Looking up workforce...");
+  try{
+   const j=await api({key:KEY,action:"wfload"});
+   const st=(j&&j.state)||{}; const branches=(st.branches||[]); const emps=(st.emps||[]); const asg=(st.as||[]); const titles=(st.titles||[]);
+   const norm=s=>String(s||"").toLowerCase().replace(/[{}\s\-_.]/g,"").replace(/ة/g,"ه").replace(/أ|إ|آ/g,"ا").replace(/ى/g,"ي");
+   const br=branches.find(b=>norm(b.name)===norm(r.branch)) || branches.find(b=>norm(b.name).includes(norm(r.branch))||norm(r.branch).includes(norm(b.name)));
+   if(!br){ msg.textContent=T("الفرع مش موجود في نظام الشواغر — اكتب البيانات يدويًا.","Branch not found in workforce — fill manually."); return; }
+   const smTitle=titles.find(t=>/Store Manager/i.test(t.name) && !/Assist/i.test(t.name));
+   const asmTitle=titles.find(t=>/Assist Store Manager/i.test(t.name));
+   const pickTitle=(tid)=>asg.find(a=>a.b===br.id && a.t===tid && !a.end);
+   let hit=smTitle&&pickTitle(smTitle.id);
+   let role=hit?"Store Manager":"";
+   if(!hit && asmTitle){ hit=pickTitle(asmTitle.id); role=hit?"Assist Store Manager":""; }
+   if(!hit){ msg.textContent=T("مفيش مدير/مساعد معيّن على الفرع ده في الشواغر — اكتب يدويًا.","No manager/assistant assigned for this branch in workforce — fill manually."); return; }
+   const emp=emps.find(e=>e.id===hit.emp);
+   if(!emp){ msg.textContent=T("اتلاقى تعيين بس بيانات الموظف مش متاحة.","Assignment found but employee data unavailable."); return; }
+   if($("#wfmgr")) $("#wfmgr").value=emp.name||"";
+   if($("#wfmgrph")) $("#wfmgrph").value=emp.phone||"";
+   syncTf();
+   msg.textContent=T("✅ تم جلب: "+(emp.name||"")+" ("+role+") — راجع رقم الهاتف وأضف اللوكيشن.","✅ Loaded: "+(emp.name||"")+" ("+role+") — verify phone and add location.");
+  }catch(e){ msg.textContent=T("تعذر الجلب من الشواغر.","Could not load workforce data."); }
+ };
  const hrSel=$("#hrs"),hrPw=$("#hrp"),hrMsg=$("#hrm");
  const paintHr=()=>{const h=hrById(r._hr);hrMsg.innerHTML=h?`<span class="hrbadge" style="color:${hrColor(h.id)}">✅ ${esc(h.name)} · #${esc(h.pass)}</span>`:`<span style="color:var(--mu)">${T("لم يتم اختيار HR مسؤول","No responsible HR selected")}</span>`};
  hrSel.onchange=()=>{hrPw.value="";hrPw.classList.toggle("hide",!hrSel.value);
@@ -1223,6 +1263,9 @@ function openDt(row){
  $("#hrb").onclick=commitHr;$("#hrp").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();commitHr()}};
  $("#ws").onclick=async()=>{
    if(waSel==="Rejected"&&r.RejectSentAt&&!confirm(T("رسالة الرفض اتبعت قبل كده. متأكد إنك عايز تبعت تاني؟","Rejection message already sent. Send it again?")))return;
+   if(waSel==="Test Floor"){
+    try{const a=document.createElement("a");a.href="branch-referral-card.png";a.download="Men's Club - Branch Referral Card.png";document.body.appendChild(a);a.click();a.remove();}catch(e){}
+   }
    window.open(waLink(r,$("#wt").value),"_blank");
    if(waSel==="Rejected"){const at=new Date().toISOString();r.RejectSentAt=at;if(!DEMO)await api(Object.assign({action:"rejectsent",at},idOf(r))).catch(()=>{})}
    setStatus(r,waSel);$("#ss").value=waSel;

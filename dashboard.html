@@ -267,7 +267,7 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
  <div class="top">
    <div class="brandwrap"><img class="toplogo" id="toplogo" alt="MC Men's Club"><div class="logo">MC <b>MEN'S CLUB</b> | <span class="mix"><span class="mix-ar">الموارد البشرية</span><span class="mix-en">Human Resources</span></span><div class="own">EBRAHIM HASSAN <span>· HR ADMINISTRATION</span></div><span id="conn" class="conn">⏳ بنفحص الاتصال...</span></div></div>
   <div class="topact noprint"><a class="btn" id="apply" href="https://hemozh15-hash.github.io/mens-club/" target="_blank" rel="noopener" data-ar="📝 استمارة التقديم" data-en="📝 Apply form">📝 استمارة التقديم</a><a class="btn" id="wf" href="https://hemozh15-hash.github.io/mens-club/workforce.html" target="_blank" rel="noopener" data-ar="📋 الشواغر والموظفين" data-en="📋 Vacancies & employees">📋 الشواغر والموظفين</a><button class="btn" id="lang">🌐 عربي</button><button class="btn" id="reload" data-ar="تحديث" data-en="Refresh">تحديث</button><button class="btn" id="clrtest" data-ar="🧪 مسح الاختبار" data-en="🧪 Clear test">🧪 مسح الاختبار</button><button class="btn" id="csv" data-ar="تصدير Excel" data-en="Export Excel">تصدير Excel</button><button class="btn r" id="prt" onclick="window.print()" data-ar="طباعة A4" data-en="Print A4">طباعة A4</button></div></div>
-  <div class="tabstrip noprint"><button class="btn" data-tab="dash" data-ar="الداش بورد" data-en="Dashboard">الداش بورد</button><button class="btn" data-tab="list" data-ar="الطلبات" data-en="Applications">الطلبات</button><button class="btn" data-tab="stores" data-ar="STORES" data-en="STORES">STORES</button><button class="btn" data-tab="hq" data-ar="HQ" data-en="HQ">HQ</button><button class="btn" data-tab="wearhouse" data-ar="WEARHOUSE" data-en="WEARHOUSE">WEARHOUSE</button><button class="btn" data-tab="pipe" data-ar="المراحل" data-en="Pipeline">المراحل</button><button class="btn" data-tab="prep" data-ar="فترة الاختيار" data-en="Preparation Period">فترة الاختيار</button><button class="btn" data-tab="set" data-ar="الإعدادات" data-en="Settings">الإعدادات</button></div>
+  <div class="tabstrip noprint"><button class="btn" data-tab="dash" data-ar="الداش بورد" data-en="Dashboard">الداش بورد</button><button class="btn" data-tab="list" data-ar="الطلبات" data-en="Applications">الطلبات</button><button class="btn" data-tab="stores" data-ar="STORES" data-en="STORES">STORES</button><button class="btn" data-tab="hq" data-ar="HQ" data-en="HQ">HQ</button><button class="btn" data-tab="wearhouse" data-ar="WEARHOUSE" data-en="WEARHOUSE">WEARHOUSE</button><button class="btn" data-tab="pipe" data-ar="المراحل" data-en="Pipeline">المراحل</button><button class="btn" data-tab="prep" data-ar="فترة الاختيار" data-en="Preparation Period">فترة الاختيار</button><button class="btn" data-tab="bdata" data-ar="الفروع واللوكيشن" data-en="Branches & Locations">الفروع واللوكيشن</button><button class="btn" data-tab="set" data-ar="الإعدادات" data-en="Settings">الإعدادات</button></div>
  <div class="wrap">
   <div class="pr" id="ptitle"></div>
   <div class="bar noprint"><span class="chip" data-p="1" data-ar="اليوم" data-en="Today">اليوم</span><span class="chip" data-p="7" data-ar="الأسبوع الماضي" data-en="Last week">الأسبوع الماضي</span><span class="chip" data-p="30" data-ar="آخر 30 يوم" data-en="Last 30 days">آخر 30 يوم</span><span class="chip" data-p="0" data-ar="الكل" data-en="All">الكل</span>
@@ -289,6 +289,7 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
   <div id="pipe" class="cols lo"></div>
   <div id="prep" class="lo"></div>
   <div id="set" class="lo"></div>
+ <div id="bdata" class="hide"></div>
  </div>
 </div>
 <div id="dt"></div>
@@ -776,6 +777,7 @@ const act=f=>{ACT.push(f);return ACT.length-1};
 
 /* ---------- الرسم ---------- */
 function draw(){
+ $("#bdata").classList.toggle("hide",S.tab!=="bdata");
  document.querySelectorAll("[data-p]").forEach(c=>c.classList.toggle("on",!S.from&&!S.to&&+c.dataset.p===S.period));
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
  $("#df").value=S.from;$("#dtt").value=S.to;$("#basis").value=S.basis;$("#fb").value=S.branch;$("#fp").value=S.pos;$("#q").value=S.q;
@@ -785,6 +787,7 @@ function draw(){
  ACT=[];
  if(dash)return drawDash();
  if(S.tab==="prep"){$("#prep").classList.remove("hide");$("#ptitle").textContent=T("فترة الاختيار","Preparation Period")+" | MC Men's Club"+(S.branch?" | "+T("الفرع:","Branch:")+S.branch:"")+(S.pos?" | "+T("الوظيفة:","Position:")+S.pos:"");return drawPrep()}
+ if(S.tab==="bdata"){$("#bdata").classList.remove("hide");$("#ptitle").textContent=T("الفروع واللوكيشن","Branches & Locations")+" | MC Men's Club";return drawBranchesData()}
  if(S.tab==="set"){$("#set").classList.remove("hide");$("#ptitle").textContent=T("الإعدادات","Settings")+" | MC Men's Club";return drawSet()}
  if(dash)return drawDash();
  $("#q").classList.remove("hide");$("#chips").classList.remove("hide");
@@ -975,6 +978,32 @@ function showLink(){
  const done=()=>{const m=$("#lkmsg");if(m)m.textContent=T("اتنسخ الرابط ✅","Link copied ✅")};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>prompt(T("انسخ الرابط:","Copy the link:"),u));
  else prompt(T("انسخ الرابط:","Copy the link:"),u);
+}
+let BDATA=[],BDATA_LOADED=false;
+async function loadBranchesData(){
+ if(BDATA_LOADED)return BDATA;
+ try{const j=await api({action:"branchesdataload"});BDATA=(j&&j.rows)||[];BDATA_LOADED=true;}catch(e){BDATA=[];}
+ return BDATA;
+}
+async function drawBranchesData(){
+ const el=$("#bdata");
+ el.innerHTML='<div class="card pad"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h3 class="t" style="margin:0">🏢 '+T("الفروع واللوكيشن","Branches & Locations")+'</h3><span class="hint" id="bdcount"></span></div><input id="bdq" placeholder="'+T("دوّر باسم الفرع أو المنطقة أو العنوان...","Search branch / area / address...")+'" style="width:100%;max-width:460px;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px"><div id="bdlist" class="hint">'+T("جارِ التحميل...","Loading...")+'</div></div>';
+ const rows=await loadBranchesData();
+ const count=$("#bdcount"),list=$("#bdlist");if(!count||!list)return;
+ count.textContent=T(rows.length+" صف"," "+rows.length+" rows");
+ const paint=()=>{
+  const q=($("#bdq")?$("#bdq").value:"").trim().toLowerCase();
+  let cur="",html="";
+  const matched=rows.filter(r=>!q||[r.region,r.branch,r.address,r.phone,r.map].some(v=>String(v||"").toLowerCase().includes(q)));
+  if(!matched.length){ list.innerHTML=T("مفيش نتايج.","No results."); return; }
+  matched.forEach(r=>{
+   if(r.region){cur=r.region;html+='<h3 style="margin:18px 0 8px;color:var(--red);font-size:16px">'+esc(cur)+'</h3>';return;}
+   if(!r.branch)return;
+   html+='<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:8px;background:#fff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:14px">'+esc(r.branch)+'</b><div class="hint" style="font-size:12px;margin-top:4px">'+esc(r.address||"")+'</div></div><div style="font-size:12px;direction:ltr;text-align:right;color:#555">'+esc(r.phone||"")+'</div>'+(r.map?'<a class="btn" href="'+esc(r.map)+'" target="_blank" rel="noopener" style="font-size:12px">📍 '+T("اللوكيشن","Location")+'</a>':'<span class="hint" style="font-size:12px">—</span>')+'</div>';
+  });
+  list.innerHTML=html;
+ };
+ $("#bdq").oninput=paint; paint();
 }
 function drawSet(){
  const el=$("#set");
@@ -1362,7 +1391,7 @@ async function downloadReferralCard(r){
  x.fillStyle='#7a8a80'; x.direction='ltr'; x.font='700 22px Cairo,Arial'; x.fillText("MEN'S CLUB â€“ HR & Recruitment Team",W/2,H-50);
  const a=document.createElement('a'); a.download=`Branch Referral - ${(r.name||r.ref||'card')}.png`; a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
 }
-function openReport(r){REPORT_ROW=r;$("#rpb").innerHTML=buildReport(r);$("#rp").classList.remove("hide");document.body.classList.add("pr-rp");
+async function openReport(r){REPORT_ROW=r;$("#rpb").innerHTML=buildReport(r);$("#rp").classList.remove("hide");document.body.classList.add("pr-rp");
  const ph=$("#rpph");if(ph)ph.textContent=T("⏳ جاري تحميل الصورة...","⏳ Loading photo...");
  const p=await getPhoto(r);
  if(p&&$("#rpph")){const box=$("#rpph").parentNode;const im=document.createElement("img");im.src=p;im.alt="";box.textContent="";box.appendChild(im)}

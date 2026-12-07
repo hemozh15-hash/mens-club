@@ -241,7 +241,7 @@ function set(){let h=`<h1>الإعدادات</h1><div class="tabs">${[['areas','
  if(tab==='areas')h+=`<div class="card"><div class="ch"><h2>المناطق</h2><button class="p" id="addA">+ منطقة</button></div><div class="tw"><table><thead><tr><th>المنطقة</th><th>مدير المنطقة</th><th>الفروع</th><th></th></tr></thead><tbody>${D.areas.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.manager||'—')}</td><td>${D.branches.filter(b=>b.active&&b.area===a.id).map(b=>esc(b.name)).join('، ')||'—'}</td><td><button class="sm" data-ea="${a.id}">تعديل</button></td></tr>`).join('')}</tbody></table></div></div>`;
  if(tab==='br')h+=`<div class="card"><div class="ch"><h2>الفروع</h2><button class="p" id="addB">+ فرع</button></div><div class="tw">${D.branches.length?`<table><thead><tr><th>الفرع</th><th>المنطقة</th><th>موظفون نشطون</th><th>الحالة</th><th></th></tr></thead><tbody>${D.branches.map(b=>`<tr><td><b>${esc(b.name)}</b></td><td>${esc(by(D.areas,b.area).name)}</td><td>${activeAs().filter(a=>a.b===b.id).length}</td><td>${b.active?'نشط':'مؤرشف'}</td><td>${b.active?`<button class="sm" data-eb="${b.id}">تعديل / نقل</button> <button class="sm dg" data-ab="${b.id}">أرشفة</button>`:`<button class="sm" data-rb="${b.id}">استعادة</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد فروع بعد.</div>'}</div></div><div class="note">الفروع تُؤرشف ولا تُحذف حتى يبقى سجل الموظفين سليمًا.</div>`;
  if(tab==='ti')h+=`<div class="card"><div class="ch"><h2>الوظائف ومستهدف وقت التعيين</h2><button class="p" id="addT">+ وظيفة</button></div><div class="tw"><table><thead><tr><th>الوظيفة</th><th>المستهدف (أيام تقويمية)</th><th></th></tr></thead><tbody>${D.titles.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${t.t}</td><td><button class="sm" data-et="${t.id}">تعديل</button></td></tr>`).join('')}</tbody></table></div></div>`;
- if(tab==='bk')h+=`<div class="card"><div class="ch"><h2>نسخ احتياطي و Excel</h2></div><div style="padding:16px;display:grid;gap:12px"><div class="note" style="margin:0">البيانات محفوظة في Google Sheet بتاع السيستم. صدّر نسخة بانتظام. الاستيراد بيحدّث <b>بدون مسح</b>: بيضيف الجداد ويعدّل الموجود، وما بيمسحش حاجة، وبينزّل نسخة JSON احتياطية قبل التطبيق.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="p" id="exXlsx">⬇ تنزيل Excel (.xlsx)</button><label><input type="file" id="impX" accept=".xlsx,.xls,.csv" style="display:none"><button class="p" onclick="this.previousElementSibling.click()">⬆ رفع Excel</button></label><button id="exp">تصدير نسخة (JSON)</button><button class="dg" id="rst">مسح كل البيانات</button></div><div id="impmsg"></div><div class="note" style="margin:0">ملف الرفع: نفس ملف التصدير، أو أي شيت فيه عواميد الفرع والوظيفة والكود (رقم = موظف، vacant = شاغر، Hold = هولد) زي ملف gfh.xlsx.</div></div></div>`;return h}
+ if(tab==='bk')h+=`<div class="card"><div class="ch"><h2>نسخ احتياطي و Excel</h2></div><div style="padding:16px;display:grid;gap:12px"><div class="note" style="margin:0">البيانات محفوظة في Google Sheet بتاع السيستم. صدّر نسخة بانتظام. الاستيراد بيحدّث <b>بدون مسح</b>: بيضيف الجداد ويعدّل الموجود، وما بيمسحش حاجة، وبينزّل نسخة JSON احتياطية قبل التطبيق.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="p" id="exXlsx">⬇ تنزيل Excel (.xlsx)</button><label><input type="file" id="impX" accept=".xlsx,.xls,.csv" style="display:none"><button class="p" onclick="this.previousElementSibling.click()">⬆ رفع Excel</button></label><button id="exp">تصدير نسخة (JSON)</button><button class="dg" id="rst">مسح كل البيانات</button></div><div id="impmsg"></div><div class="note" style="margin:0">ملف الرفع: نفس ملف التصدير، أو أي شيت فيه عواميد الفرع والوظيفة والكود (رقم = موظف، vacant = شاغر، Hold = هولد) زي ملف gfh.xlsx. ولو الملف فيه <b>كود + تاريخ ميلاد / عنوان / محمول</b> من غير عمود فرع، هيتعامل كـ<b>تحديث بيانات موظفين</b> بالكود (اسم/هاتف/ميلاد/عنوان بس، بدون نقل أو تعيين).</div></div></div>`;return h}
 function modal(title,fields,ok,onOk){const m=document.createElement('div');m.className='mb';m.innerHTML=`<div class="m"><div class="mh">${title}</div><div class="mbd">${fields}<div id="me"></div></div><div class="mf"><button data-c>إلغاء</button><button class="p" data-o>حفظ</button></div></div>`;document.body.appendChild(m);const g=n=>m.querySelector('[name='+n+']')?.value;m.querySelector('[data-c]').onclick=()=>m.remove();m.onmousedown=e=>{if(e.target===m)m.remove()};
  m.querySelector('[data-o]').onclick=async()=>{try{await onOk(g,m);await save();m.remove();draw()}catch(e){if(e instanceof E)m.querySelector('#me').innerHTML=`<div class="err">${esc(e.message)}</div>`;else throw e}};const f=m.querySelector('input,select');f&&f.focus()}
 const F=(n,l,v='',t='text')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}"></label>`;
@@ -394,11 +394,13 @@ function parseCsv(text){text=String(text||'').replace(/^\uFEFF/,'');const rows=[
   else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
   else if(ch!=='\r')cell+=ch}
  row.push(cell);if(row.length>1||row[0]!=='')rows.push(row);return rows}
-const XHDR={area:['productionlinesalesarea','كودالمنطقة','المنطقة','منطقة','areacode','area'],manager:['مديرالمنطقة','areamanager','manager','المدير'],branch:['productbranch','الفرع','فرع','branch','الفرعالفرع'],title:['tittle','title','الوظيفة','وظيفة','job','jobtitle','position'],code:['code','الكود','كود','كودالموظف','employeecode'],name:['name','الموظف','الاسم','اسمالموظف','employeename','الموظفبالكامل'],date:['transferhiringdate','تاريخالتعيين','تاريخالتوظيف','hiredate','hire','startdate','date'],status:['status','الحالة','حالة'],phone:['phone','الهاتف','الموبايل','mobile','رقمالهاتف'],dob:['dob','dateofbirth','birthdate','تاريخالميلاد','ميلاد','الميلاد'],address:['address','العنوان','عنوان','مكانالسكن','السكن']};
+const XHDR={area:['productionlinesalesarea','كودالمنطقة','المنطقة','منطقة','areacode','area'],manager:['مديرالمنطقة','areamanager','manager','المدير'],branch:['productbranch','الفرع','فرع','branch','الفرعالفرع'],title:['tittle','title','الوظيفة','وظيفة','job','jobtitle','position'],code:['code','الكود','كود','كودالموظف','employeecode'],name:['name','الموظف','الاسم','اسمالموظف','اسمالموظفالموظفة','اسمالموظفة','employeename','الموظفبالكامل'],date:['transferhiringdate','تاريخالتعيين','تاريخالتوظيف','hiredate','hire','startdate','date'],status:['status','الحالة','حالة'],phone:['phone','الهاتف','الموبايل','المحمول','المحمول1','mobile','رقمالهاتف'],dob:['dob','dateofbirth','birthdate','تاريخالميلاد','ميلاد','الميلاد'],address:['address','العنوان','عنوان','مكانالسكن','السكن']};
 function xHeaderKey(s){const n=xnorm(s);for(const k in XHDR)if(XHDR[k].includes(n))return k;return ''}
 function xFindHeader(rows){for(let i=0;i<Math.min(rows.length,15);i++){const map={};let hits=0;
   (rows[i]||[]).forEach((c,ci)=>{const k=xHeaderKey(c);if(k&&map[k]===undefined){map[k]=ci;hits++}});
-  if(map.branch!==undefined&&(map.code!==undefined||map.name!==undefined)&&hits>=3)return{row:i,map}}
+  if(map.branch!==undefined&&(map.code!==undefined||map.name!==undefined)&&hits>=3)return{row:i,map,mode:'full'};
+  if(map.branch===undefined&&map.code!==undefined&&hits>=3&&(map.dob!==undefined||map.address!==undefined||map.phone!==undefined))return{row:i,map,mode:'empdata'};
+ }
  return null}
 function normDate(v){const s=String(v==null?'':v).trim();if(!s)return '';
  if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
@@ -406,9 +408,15 @@ function normDate(v){const s=String(v==null?'':v).trim();if(!s)return '';
  const m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s);
  if(m){const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(Date.UTC(y,mo-1,d));if(!isNaN(dt.getTime()))return dt.toISOString().slice(0,10)}
  return ''}
-function xRecords(rows){const hdr=xFindHeader(rows),map=hdr?hdr.map:{area:0,branch:1,code:2,name:3,title:4,date:5},start=hdr?hdr.row+1:0,out=[];
+function xRecords(rows){const hdr=xFindHeader(rows),map=hdr?hdr.map:{area:0,branch:1,code:2,name:3,title:4,date:5},start=hdr?hdr.row+1:0,out=[],mode=hdr?hdr.mode:'full';
  for(let i=start;i<rows.length;i++){const r=rows[i]||[],get=k=>map[k]===undefined?'':String(r[map[k]]==null?'':r[map[k]]).trim();
   let areaRaw=get('area'),manager=get('manager'),branch=get('branch'),title=get('title'),code=get('code'),name=get('name'),date=get('date'),status=get('status'),phone=get('phone'),dob=get('dob'),address=get('address');
+  code=code.replace(/\.0+$/,'').trim();
+  if(mode==='empdata'){
+   if(!code&&!name)continue;
+   if(!code)continue;
+   out.push({mode:'empdata',code,name,phone,dob:normDate(dob),address,area:areaRaw,title,manager});
+   continue}
   if(!branch&&!code&&!name&&!title&&!areaRaw)continue;
   if(!branch)continue;
   let area='';
@@ -434,10 +442,47 @@ async function fileRows(file){const buf=new Uint8Array(await file.arrayBuffer())
  if(/<\?xml[\s\S]*<Workbook|<\w+:Workbook/i.test(txt))return readSpreadsheetML(txt);
  if(/</.test(head))throw new Error('صيغة الملف غير مدعومة — استخدم xlsx أو csv');
  return parseCsv(txt)}
-function recSummary(recs){const act=recs.filter(r=>r.kind==='active'),vac=recs.filter(r=>r.kind==='vacant').length,hold=recs.filter(r=>r.kind==='hold').length;
+function recSummary(recs){
+ if(recs[0]&&recs[0].mode==='empdata'){
+  const codes=[...new Set(recs.map(r=>String(r.code||'').trim()).filter(Boolean))];
+  const exist=codes.filter(c=>D.emps.some(e=>String(e.code).trim()===c||String(e.code).trim().replace(/^0+/,'')===c.replace(/^0+/,'')));
+  const miss=codes.filter(c=>!exist.includes(c));
+  return `• ${recs.length} صف (تحديث بيانات موظفين)\n• ${exist.length} كود موجود هيتحدّث\n• ${miss.length} كود مش موجود هيتخطى${miss.length?': '+miss.slice(0,10).join('، ')+(miss.length>10?'…':''):''}\n• هيتحدّث: الاسم + الهاتف + تاريخ الميلاد + العنوان فقط`;
+ }
+ const act=recs.filter(r=>r.kind==='active'),vac=recs.filter(r=>r.kind==='vacant').length,hold=recs.filter(r=>r.kind==='hold').length;
  const areas=[...new Set(recs.map(r=>r.area).filter(Boolean))],branches=[...new Set(recs.map(r=>xnorm(r.branch)).filter(Boolean))].length;
  return `• ${act.length} موظف\n• ${vac} شاغر\n• ${hold} Hold\n• ${branches} فرع\n• المناطق: ${areas.join('، ')||'—'}`}
+function applyEmpData(recs){
+ const st={upd:0,same:0,nameUpd:0,phoneUpd:0,dobUpd:0,addrUpd:0,missing:new Set()};
+ const find=code=>{const c=String(code||'').replace(/\.0+$/,'').trim();if(!c)return null;
+  let e=D.emps.find(x=>String(x.code).trim()===c);
+  if(!e){const c2=c.replace(/^0+/,'');if(c2)e=D.emps.find(x=>String(x.code).trim().replace(/^0+/,'')===c2)}
+  return e||null};
+ for(const r of recs){
+  const e=find(r.code);
+  if(!e){st.missing.add(String(r.code||'').trim());continue}
+  let ch=false;
+  const nm=String(r.name||'').replace(/\s+/g,' ').trim();
+  if(nm&&nm!==String(e.name||'').replace(/\s+/g,' ').trim()){e.name=nm;st.nameUpd++;ch=true}
+  const ph=String(r.phone||'').trim();
+  if(ph&&ph!==String(e.phone||'').trim()){e.phone=ph;st.phoneUpd++;ch=true}
+  if(r.dob&&r.dob!==(e.dob||'')){e.dob=r.dob;st.dobUpd++;ch=true}
+  const ad=String(r.address||'').replace(/\s+/g,' ').trim();
+  if(ad&&ad!==String(e.address||'').replace(/\s+/g,' ').trim()){e.address=ad;st.addrUpd++;ch=true}
+  if(ch)st.upd++;else st.same++;
+ }
+ return {st,lines:[
+  `موظفين اتحدّثوا: ${st.upd}`,
+  `موظفين بدون تغيير: ${st.same}`,
+  `أسماء اتغيّرت: ${st.nameUpd}`,
+  `هواتف اتضافت: ${st.phoneUpd}`,
+  `تواريخ ميلاد اتضافت: ${st.dobUpd}`,
+  `عناوين اتضافت: ${st.addrUpd}`,
+  ...(st.missing.size?[`أكواد مش موجودة اتخطّت (${st.missing.size}): ${[...st.missing].join('، ')}`]:[]),
+  'ملاحظة: التواريخ والفروع والوظائف ما اتغيّرتش.'
+ ]}}
 function applyImport(recs){
+ if(recs[0]&&recs[0].mode==='empdata')return applyEmpData(recs);
  const st={empNew:0,empUpd:0,moved:0,slotsNew:0,changes:0,skip:0,unknown:new Set()};
  const TMAP={'مديرفرع':'Store Manager','مساعدمديرفرع':'Assist Store Manager','مشرفمبيعات':'Sales Supervisor','مندوبمبيعات':'Sales Representative'};
  const areaCache=new Map(),branchCache=new Map(),titleCache=new Map(),used=new Set();
@@ -517,7 +562,8 @@ function applyImport(recs){
  ]}}
 async function impExcel(input){const f=input.files&&input.files[0];if(!f)return;
  const msg=$('#impmsg');if(msg)msg.innerHTML='<div class="note" style="margin:0">⏳ جاري قراءة الملف...</div>';
- try{const rows=await fileRows(f),recs=xRecords(rows);
+ try{const rows=await fileRows(f);if(!xFindHeader(rows))throw new Error('الملف مش مفهوم: لازم يكون فيه عمود «الفرع» للرفع الكامل، أو عمود «الكود» مع تاريخ الميلاد أو العنوان أو المحمول لتحديث بيانات الموظفين');
+  const recs=xRecords(rows);
   if(!recs.length)throw new Error('مفيش صفوف بيانات في الملف');
   if(!confirm('الملف فيه:\n'+recSummary(recs)+'\n\nهيتعمل تحديث بدون مسح (بيضيف ويعدّل بس). نكمل؟')){if(msg)msg.innerHTML='';return}
   dl(JSON.stringify(D),'mensclub_backup_before_import_'+today()+'.json','application/json');

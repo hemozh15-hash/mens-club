@@ -1263,9 +1263,6 @@ function openDt(row){
  $("#hrb").onclick=commitHr;$("#hrp").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();commitHr()}};
  $("#ws").onclick=async()=>{
    if(waSel==="Rejected"&&r.RejectSentAt&&!confirm(T("رسالة الرفض اتبعت قبل كده. متأكد إنك عايز تبعت تاني؟","Rejection message already sent. Send it again?")))return;
-   if(waSel==="Test Floor"){
-    try{await downloadReferralCard(r);}catch(e){try{const a=document.createElement("a");a.href="branch-referral-card.png";a.download="Men's Club - Branch Referral Card.png";document.body.appendChild(a);a.click();a.remove();}catch(_){}} 
-   }
    window.open(waLink(r,$("#wt").value),"_blank");
    if(waSel==="Rejected"){const at=new Date().toISOString();r.RejectSentAt=at;if(!DEMO)await api(Object.assign({action:"rejectsent",at},idOf(r))).catch(()=>{})}
    setStatus(r,waSel);$("#ss").value=waSel;

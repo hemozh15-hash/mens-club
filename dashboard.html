@@ -994,12 +994,12 @@ async function drawBranchesData(){
  const paint=()=>{
   const q=($("#bdq")?$("#bdq").value:"").trim().toLowerCase();
   let cur="",html="";
-  const matched=rows.filter(r=>!q||[r.region,r.branch,r.address,r.phone,r.map].some(v=>String(v||"").toLowerCase().includes(q)));
+  const matched=rows.filter(r=>!q||[r.region,r.branch,r.en,r.address,r.phone,r.map].some(v=>String(v||"").toLowerCase().includes(q)));
   if(!matched.length){ list.innerHTML=T("مفيش نتايج.","No results."); return; }
   matched.forEach(r=>{
    if(r.region){cur=r.region;html+='<h3 style="margin:18px 0 8px;color:var(--red);font-size:16px">'+esc(cur)+'</h3>';return;}
    if(!r.branch)return;
-   html+='<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:8px;background:#fff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:14px">'+esc(r.branch)+'</b><div class="hint" style="font-size:12px;margin-top:4px">'+esc(r.address||"")+'</div></div><div style="font-size:12px;direction:ltr;text-align:right;color:#555">'+esc(r.phone||"")+'</div>'+(r.map?'<a class="btn" href="'+esc(r.map)+'" target="_blank" rel="noopener" style="font-size:12px">📍 '+T("اللوكيشن","Location")+'</a>':'<span class="hint" style="font-size:12px">—</span>')+'</div>';
+   html+='<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:8px;background:#fff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:14px">'+esc(r.branch)+(r.en?' <span style="color:#777;font-weight:600;font-size:12px;direction:ltr;display:inline-block">/ '+esc(r.en)+'</span>':'')+'</b><div class="hint" style="font-size:12px;margin-top:4px">'+esc(r.address||"")+'</div></div><div style="font-size:12px;direction:ltr;text-align:right;color:#555">'+esc(r.phone||"")+'</div>'+(r.map?'<a class="btn" href="'+esc(r.map)+'" target="_blank" rel="noopener" style="font-size:12px">📍 '+T("اللوكيشن","Location")+'</a>':'<span class="hint" style="font-size:12px">—</span>')+'</div>';
   });
   list.innerHTML=html;
  };

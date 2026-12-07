@@ -1264,7 +1264,7 @@ function openDt(row){
  $("#ws").onclick=async()=>{
    if(waSel==="Rejected"&&r.RejectSentAt&&!confirm(T("رسالة الرفض اتبعت قبل كده. متأكد إنك عايز تبعت تاني؟","Rejection message already sent. Send it again?")))return;
    if(waSel==="Test Floor"){
-    try{const a=document.createElement("a");a.href="branch-referral-card.png";a.download="Men's Club - Branch Referral Card.png";document.body.appendChild(a);a.click();a.remove();}catch(e){}
+    try{await downloadReferralCard(r);}catch(e){try{const a=document.createElement("a");a.href="branch-referral-card.png";a.download="Men's Club - Branch Referral Card.png";document.body.appendChild(a);a.click();a.remove();}catch(_){}} 
    }
    window.open(waLink(r,$("#wt").value),"_blank");
    if(waSel==="Rejected"){const at=new Date().toISOString();r.RejectSentAt=at;if(!DEMO)await api(Object.assign({action:"rejectsent",at},idOf(r))).catch(()=>{})}
@@ -1326,7 +1326,46 @@ function buildReport(r){
  ${sec}<div class="decl"><h4>📋 الإقرار / DECLARATION</h4><p>أقر بأن جميع البيانات الواردة أعلاه صحيحة، وأوافق على استخدامها من قبل MC Men's Club لأغراض التوظيف والتواصل معي بشأن طلبي.</p></div>
  <div class="sigs"><div><span>✍️ توقيع المتقدم / Applicant signature</span><i></i></div><div><span>✅ تم المراجعة بواسطة / Reviewed by</span>${hr?`<b style="font-size:12.5px;font-weight:800;color:${hrColor(hr.id)}">${esc(hr.name)}</b>`:""}<i></i></div></div>
  <div class="hrbox"><div class="hrbox-h">للاستخدام الداخلي — الموارد البشرية / FOR HR USE ONLY${hr?" — "+esc(hr.name):""}</div><div class="hrbox-g"><div><span>تاريخ المقابلة / Interview date</span><i></i></div><div><span>النتيجة / Result</span><p>${esc(ST[r.Status]||r.Status)}</p></div><div><span>ملاحظات / Remarks (HR comment)</span>${r.HRComment?`<p>${esc(r.HRComment)}</p>`:"<i></i>"}</div><div><span>التوقيع / Signature</span>${hr?`<p style="color:${hrColor(hr.id)}">${esc(hr.name)}</p>`:"<i></i>"}</div></div></div></div>`}
-async function openReport(r){REPORT_ROW=r;$("#rpb").innerHTML=buildReport(r);$("#rp").classList.remove("hide");document.body.classList.add("pr-rp");
+async function roundRect(x,y,top,w,h,r){ x.beginPath(); x.moveTo(y+r,top); x.arcTo(y+w,top,y+w,top+h,r); x.arcTo(y+w,top+h,y,top+h,r); x.arcTo(y,top+h,y,top,r); x.arcTo(y,top,y+w,top,r); x.closePath(); }
+function wrapCenter(x,t,cx,y,maxW,lh){ const words=String(t||'').split(/\s+/); let line=''; for(const w of words){ const test=line?line+' '+w:w; if(x.measureText(test).width>maxW && line){ x.fillText(line,cx,y); line=w; y+=lh; } else line=test; } if(line) x.fillText(line,cx,y); return y+lh; }
+function wrapRight(x,t,rx,y,maxW,lh){ x.textAlign='right'; x.direction='rtl'; const words=String(t||'').split(/\s+/); let line='',yy=y; for(const w of words){ const test=line?line+' '+w:w; if(x.measureText(test).width>maxW && line){ x.fillText(line,rx,yy); line=w; yy+=lh; } else line=test; } if(line) x.fillText(line,rx,yy); return yy+lh; }
+function boxTitle(x,t,y,W,pad){ x.fillStyle='#1f6a45'; roundRect(x,pad,y,W-pad*2,64,14); x.fill(); x.fillStyle='#fff'; x.textAlign='right'; x.direction='rtl'; x.font='800 32px Cairo,Arial'; x.fillText(t,W-pad-24,y+43); return y+84; }
+function fieldRow(x,label,val,y,W,pad,isLink){ const h=isLink?108:68; x.fillStyle='#fff'; roundRect(x,pad,y,W-pad*2,h,12); x.fill(); x.strokeStyle='#d7e8dc'; x.lineWidth=2; x.stroke(); x.fillStyle='#1f6a45'; x.textAlign='right'; x.direction='rtl'; x.font='800 28px Cairo,Arial'; x.fillText(label,W-pad-24,y+44); const labelW=x.measureText(label).width; x.fillStyle='#222'; x.font='600 28px Cairo,Arial'; const max=W-pad*2-70-labelW; let v=String(val||''); if(!isLink){ while(v && x.measureText(v).width>max) v=v.slice(0,-1); if(v!==String(val||'')) v=v+'â€¦'; x.textAlign='right'; x.direction='rtl'; x.fillText(v, W-pad-40-labelW, y+44); } else { const vv=String(val||''); x.textAlign='right'; x.direction='rtl'; const words=vv.split(/\s+/); let line='',yy=y+42; for(const w of words){ const test=line?line+' '+w:w; if(x.measureText(test).width>max && line){ x.fillText(line,W-pad-40-labelW,yy); line=w; yy+=36; } else line=test; } if(line) x.fillText(line,W-pad-40-labelW,yy); }
+ return y+(isLink?126:86); }
+async function downloadReferralCard(r){
+ const mgr=($("#wfmgr")?$("#wfmgr").value:(r._mgr||""));
+ const mgrPhone=($("#wfmgrph")?$("#wfmgrph").value:(r._mgrPhone||""));
+ const mgrMap=($("#wfmap")?$("#wfmap").value:(r._mgrMap||""));
+ const W=1200,H=1500,pad=70;
+ const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+ x.fillStyle='#f6fbf7'; x.fillRect(0,0,W,H);
+ x.fillStyle='#1f6a45'; x.fillRect(0,0,W,210);
+ x.fillStyle='#fff'; x.textAlign='center'; x.direction='ltr'; x.font='800 52px Cairo,Arial'; x.fillText("MEN'S CLUB",W/2,78);
+ x.font='700 28px Cairo,Arial'; x.fillText('HR DEPARTMENT',W/2,122);
+ x.direction='rtl'; x.font='800 44px Cairo,Arial'; x.fillText('Ø¨Ø·Ø§Ù‚Ø© ØªØ±Ø´ÙŠØ­ ÙˆØªÙˆØ¬ÙŠÙ‡ Ù„Ù„ÙØ±Ø¹',W/2,185);
+ x.fillStyle='#5a8f72'; x.direction='ltr'; x.font='700 24px Cairo,Arial'; x.fillText('BRANCH REFERRAL CARD',W/2,255);
+ x.fillStyle='#333'; x.font='600 28px Cairo,Arial'; x.textAlign='center'; x.direction='rtl';
+ wrapCenter(x,"ÙŠØ³Ø¹Ø¯Ù†Ø§ ØªØ±Ø´ÙŠØ­ÙƒÙ… Ù„Ø§Ø³ØªÙƒÙ…Ø§Ù„ Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª Ø§Ù„ØªÙˆØ¸ÙŠÙ Ø¨Ø´Ø±ÙƒØ© MEN'S CLUBØŒ Ø¨Ø±Ø¬Ø§Ø¡ Ø§Ù„ØªÙˆØ¬Ù‡ Ø¥Ù„Ù‰ Ø§Ù„ÙØ±Ø¹ Ø§Ù„Ù…ÙˆØ¶Ø­ Ø£Ø¯Ù†Ø§Ù‡ ÙˆÙ…Ù‚Ø§Ø¨Ù„Ø© Ù…Ø¯ÙŠØ± Ø§Ù„ÙØ±Ø¹.",W/2,320,1000,42);
+ let y=420;
+ y=boxTitle(x,'Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù…Ø±Ø´Ø­',y,W,pad);
+ y=fieldRow(x,'Ø§Ø³Ù… Ø§Ù„Ù…Ø±Ø´Ø­:', r.name||'', y,W,pad);
+ y=fieldRow(x,'Ø§Ù„ÙˆØ¸ÙŠÙØ© Ø§Ù„Ù…ØªÙ‚Ø¯Ù… Ø¥Ù„ÙŠÙ‡Ø§:', DV(r,'position')||r.position||'', y,W,pad);
+ y+=20;
+ y=boxTitle(x,'Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„ÙØ±Ø¹',y,W,pad);
+ y=fieldRow(x,'Ø§Ø³Ù… Ø§Ù„ÙØ±Ø¹:', r.branch||'', y,W,pad);
+ y=fieldRow(x,'Ø§Ø³Ù… Ù…Ø¯ÙŠØ± Ø§Ù„ÙØ±Ø¹:', mgr, y,W,pad);
+ y=fieldRow(x,'Ø±Ù‚Ù… Ù‡Ø§ØªÙ Ù…Ø¯ÙŠØ± Ø§Ù„ÙØ±Ø¹:', mgrPhone, y,W,pad);
+ y=fieldRow(x,'Ù…ÙˆÙ‚Ø¹ Ø§Ù„ÙØ±Ø¹:', mgrMap, y,W,pad, true);
+ y+=30;
+ x.fillStyle='#f0f7f2'; roundRect(x,pad,y,W-pad*2,150,18); x.fill(); x.strokeStyle='#d7e8dc'; x.lineWidth=2; x.stroke();
+ x.fillStyle='#1f6a45'; x.textAlign='right'; x.direction='rtl'; x.font='800 30px Cairo,Arial'; x.fillText('ØªØ¹Ù„ÙŠÙ…Ø§Øª Ø§Ù„Ø­Ø¶ÙˆØ±:', W-pad-30, y+48);
+ x.fillStyle='#333'; x.font='600 26px Cairo,Arial'; wrapRight(x,'ÙŠØ±Ø¬Ù‰ Ø§Ù„ØªÙˆØ§ØµÙ„ Ù…Ø¹ Ù…Ø¯ÙŠØ± Ø§Ù„ÙØ±Ø¹ Ø¹Ù†Ø¯ Ø§Ù„ÙˆØµÙˆÙ„ØŒ ÙˆØªØ³Ù„ÙŠÙ… Ù‡Ø°Ù‡ Ø§Ù„Ø¨Ø·Ø§Ù‚Ø© Ù„Ø§Ø³ØªÙƒÙ…Ø§Ù„ Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª Ø§Ù„Ù…Ù‚Ø§Ø¨Ù„Ø© Ø§Ù„Ø´Ø®ØµÙŠØ©.', W-pad-30, y+95, W-pad*2-60, 40);
+ y+=190;
+ x.textAlign='center'; x.direction='rtl'; x.fillStyle='#d71920'; x.font='800 34px Cairo,Arial'; x.fillText('Ù†ØªÙ…Ù†Ù‰ Ù„ÙƒÙ… Ø§Ù„ØªÙˆÙÙŠÙ‚ â¤ï¸',W/2,y);
+ x.fillStyle='#7a8a80'; x.direction='ltr'; x.font='700 22px Cairo,Arial'; x.fillText("MEN'S CLUB â€“ HR & Recruitment Team",W/2,H-50);
+ const a=document.createElement('a'); a.download=`Branch Referral - ${(r.name||r.ref||'card')}.png`; a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+}
+function openReport(r){REPORT_ROW=r;$("#rpb").innerHTML=buildReport(r);$("#rp").classList.remove("hide");document.body.classList.add("pr-rp");
  const ph=$("#rpph");if(ph)ph.textContent=T("⏳ جاري تحميل الصورة...","⏳ Loading photo...");
  const p=await getPhoto(r);
  if(p&&$("#rpph")){const box=$("#rpph").parentNode;const im=document.createElement("img");im.src=p;im.alt="";box.textContent="";box.appendChild(im)}

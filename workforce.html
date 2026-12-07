@@ -71,6 +71,7 @@ function save(){saveChain=saveChain.then(async()=>{const r=await call('wfsave',{
 async function boot(){connBadge();const r=await call('wfload');D=(r.ok&&r.state)?r.state:seed();(D.slots||[]).forEach(s=>{if(s.st!=='occupied'&&s.st!=='open'&&s.st!=='on_hold')s.st='open'});D.ev=D.ev||[];draw()}
 const id=()=>D.seq++;const today=()=>new Date().toISOString().slice(0,10);
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+function age(d){if(!d)return'';const b=new Date(d);if(isNaN(b))return'';const n=new Date();let y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())m--;if(m<0){y--;m+=12}if(y<0)return'';return y+' سنة'+(m>0?' و '+m+' شهر':'')}
 const by=(arr,i)=>arr.find(x=>x.id===i);
 class E extends Error{}
 const fail=m=>{throw new E(m)};
@@ -91,10 +92,11 @@ function fill(slot,emp,date,hire){const s=by(D.slots,slot);if(s.st==='occupied')
  const c=cyOpen(slot);if(date<c.open){if(c.type==='new')c.open=date;else fail('تاريخ التعيين قبل فتح الشاغر ('+c.open+')')}
  if(c.holdSince){c.hold+=days(c.holdSince,date);c.holdSince=null}c.close=date;c.fill='hire';s.st='occupied';D.as.push({id:id(),emp,slot,b:s.b,t:s.t,start:date,hire:hire||date});}
 function hire(f){if(!f.name.trim())fail('الاسم مطلوب');if(!f.b||!f.t)fail('اختر الفرع والوظيفة');if(f.date>today())fail('تاريخ التعيين لا يكون في المستقبل');
+ if(f.dob&&f.dob>today())fail('تاريخ الميلاد لا يكون في المستقبل');
  let code=f.code.trim()||('E'+String(D.emps.length+1).padStart(5,'0'));if(D.emps.some(e=>e.code.toLowerCase()===code.toLowerCase()))fail('كود الموظف مستخدم');if(f.nid&&D.emps.some(e=>e.nid===f.nid))fail('الرقم القومي مسجل لموظف آخر');
  const slot=f.slot?by(D.slots,+f.slot):D.slots.filter(s=>s.b===f.b&&s.t===f.t&&!s.gone&&s.st!=='occupied').sort((a,b)=>(a.st==='open'?0:1)-(b.st==='open'?0:1))[0];
  if(!slot)fail('لا يوجد شاغر مفتوح لهذا الفرع والوظيفة — ارفع العدد المطلوب من "القوى العاملة"');
- const e={id:id(),code,name:f.name.trim(),phone:f.phone,nid:f.nid};D.emps.push(e);try{fill(slot.id,e.id,f.date)}catch(x){D.emps.pop();throw x}return slot.code}
+ const e={id:id(),code,name:f.name.trim(),phone:f.phone||'',nid:f.nid||'',dob:f.dob||'',address:(f.address||'').trim()};D.emps.push(e);try{fill(slot.id,e.id,f.date)}catch(x){D.emps.pop();throw x}return slot.code}
 function resign(emp,date,reason){const a=empAs(emp);if(!a)fail('الموظف غير نشط');if(date>today())fail('التاريخ في المستقبل');if(date<a.start)fail('الاستقالة قبل تاريخ التعيين');a.end=date;a.reason=reason||'غير محدد';openCycle(a.slot,'resignation',date);const c=cyOpen(a.slot);c.prev=a.id}
 function transfer(emp,b,t,date,reason){const a=empAs(emp);if(!a)fail('الموظف غير نشط');if(!b||!t)fail('اختر الفرع والوظيفة');if(b===a.b&&t===a.t)fail('نفس الفرع والوظيفة');if(date>today())fail('التاريخ في المستقبل');if(date<a.start)fail('تاريخ التعديل قبل تاريخ التعيين');
  const oldSlot=a.slot;a.end=date;a.reason=reason||'نقل';openCycle(oldSlot,'transfer',date);const oc=cyOpen(oldSlot);if(oc)oc.prev=a.id;
@@ -148,14 +150,15 @@ function empTimeline(emp){const list=D.as.filter(a=>a.emp===emp).sort((x,y)=>Str
  D.ev.filter(e=>e.emp===emp).forEach(e=>out.push({date:e.date,type:e.type||'penalty',title:e.title,reason:e.reason,action:e.action,evId:e.id}));
  return out.sort((x,y)=>String(y.date).localeCompare(String(x.date)))}
 function addPenalty(emp){modal('إضافة جزاء',F('ty','نوع الجزاء','إنذار')+F('d','التاريخ',today(),'date')+F('r','السبب')+F('ac','الإجراء المتخذ'),0,g=>{const ty=g('ty').trim(),rs=g('r').trim();if(!ty)fail('اكتب نوع الجزاء');if(!rs)fail('اكتب السبب');if(g('d')>today())fail('التاريخ في المستقبل');D.ev.push({id:id(),emp,date:g('d')||today(),type:'penalty',title:ty,reason:rs,action:g('ac').trim(),by:'',created:new Date().toISOString()})})}
+function editEmp(eid){const e=by(D.emps,eid);if(!e)return;modal('تعديل بيانات الموظف',F('name','الاسم الكامل',e.name)+F('phone','الهاتف',e.phone||'')+F('nid','الرقم القومي',e.nid||'')+F('dob','تاريخ الميلاد',e.dob||'','date')+F('address','العنوان',e.address||''),0,g=>{const name=g('name').trim();if(!name)fail('الاسم مطلوب');if(g('dob')&&g('dob')>today())fail('تاريخ الميلاد لا يكون في المستقبل');const code=g('code')?g('code').trim():e.code;if(g('nid')&&D.emps.some(x=>x.id!==eid&&x.nid===g('nid')))fail('الرقم القومي مسجل لموظف آخر');e.name=name;e.phone=g('phone').trim();e.nid=g('nid').trim();e.dob=g('dob');e.address=g('address').trim();})}
 function profile(eid){const e=by(D.emps,eid);if(!e){prof=0;return emps()}const cur=empAs(eid)||lastAs(eid),act=!!(cur&&!cur.end),tl=empTimeline(eid),chg=tl.filter(x=>x.type==='transfer'||x.type==='promotion'),pens=tl.filter(x=>x.type==='penalty');
  const bn=b=>b?esc(by(D.branches,b).name):'—',tn=t=>t?esc(by(D.titles,t).name):'—',ar=cur?areaOf(cur.b):null;
- const info=[['الكود',esc(e.code)],['الهاتف',esc(e.phone||'—')],['الرقم القومي',esc(e.nid||'—')],['الفرع الحالي',bn(cur&&cur.b)],['الوظيفة الحالية',tn(cur&&cur.t)],['المنطقة',ar?esc(ar.name):'—'],['مدير المنطقة',ar?esc(ar.manager||'—'):'—'],['تاريخ التعيين',cur?cur.hire:'—'],['بداية الارتباط',cur?cur.start:'—'],['الحالة',badge(act?'active':'resigned')],['مدة الخدمة',cur?spanDays(Math.max(0,days(cur.start,today()))):'—']];
+ const info=[['الكود',esc(e.code)],['الهاتف',esc(e.phone||'—')],['الرقم القومي',esc(e.nid||'—')],['تاريخ الميلاد',esc(e.dob||'—')],['السن',esc(age(e.dob)||'—')],['العنوان',esc(e.address||'—')],['الفرع الحالي',bn(cur&&cur.b)],['الوظيفة الحالية',tn(cur&&cur.t)],['المنطقة',ar?esc(ar.name):'—'],['مدير المنطقة',ar?esc(ar.manager||'—'):'—'],['تاريخ التعيين',cur?cur.hire:'—'],['بداية الارتباط',cur?cur.start:'—'],['الحالة',badge(act?'active':'resigned')],['مدة الخدمة',cur?spanDays(Math.max(0,days(cur.start,today()))):'—']];
  const kv=info.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
  const chRows=chg.length?`<table><thead><tr><th>التاريخ</th><th>النوع</th><th>من</th><th>إلى</th><th>السبب</th></tr></thead><tbody>${chg.map(x=>`<tr><td>${x.date||'—'}</td><td><span class="b" style="background:${EVC[x.type]};color:#fff">${EVL[x.type]}</span></td><td>${bn(x.fromB)} / ${tn(x.fromT)}</td><td>${bn(x.b)} / ${tn(x.t)}</td><td>${esc(x.reason||'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد ترقيات أو نقل بعد.</div>';
  const pRows=pens.length?`<table><thead><tr><th>التاريخ</th><th>نوع الجزاء</th><th>السبب</th><th>الإجراء</th><th></th></tr></thead><tbody>${pens.map(x=>`<tr><td>${x.date||'—'}</td><td><b>${esc(x.title||'—')}</b></td><td>${esc(x.reason||'—')}</td><td>${esc(x.action||'—')}</td><td><button class="sm dg" data-delpen="${x.evId}">حذف</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد جزاءات مسجّلة.</div>';
  const tlRows=tl.length?`<table><thead><tr><th>التاريخ</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody>${tl.map(x=>{let d;if(x.type==='transfer'||x.type==='promotion')d='من '+bn(x.fromB)+' / '+tn(x.fromT)+' إلى '+bn(x.b)+' / '+tn(x.t)+(x.reason?' — '+esc(x.reason):'');else if(x.type==='penalty')d=[x.title,x.reason,x.action].filter(Boolean).map(esc).join(' — ');else if(x.type==='resignation')d='الفرع: '+bn(x.b)+' / '+tn(x.t)+(x.reason?' — '+esc(x.reason):'');else d=bn(x.b)+' / '+tn(x.t);return`<tr><td>${x.date||'—'}</td><td><span class="b" style="background:${EVC[x.type]||'#6b7280'};color:#fff">${EVL[x.type]||x.type}</span></td><td>${d}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">لا يوجد سجل بعد.</div>';
- return`<div class="pfhead"><button class="sm" data-pb>→ رجوع للموظفين</button><div class="pfid"><h1 style="margin:0">${esc(e.name)}</h1><small>${esc(e.code)} · ${bn(cur&&cur.b)} · ${tn(cur&&cur.t)} ${badge(act?'active':'resigned')}</small></div><div class="pfacts">${act?`<button class="sm p" data-pr="${eid}">⬆ ترقية</button> <button class="sm" data-mv="${eid}">↔ نقل</button> `:''}<button class="sm" data-addpen="${eid}">+ جزاء</button></div></div>
+ return`<div class="pfhead"><button class="sm" data-pb>→ رجوع للموظفين</button><div class="pfid"><h1 style="margin:0">${esc(e.name)}</h1><small>${esc(e.code)} · ${bn(cur&&cur.b)} · ${tn(cur&&cur.t)} ${badge(act?'active':'resigned')}</small></div><div class="pfacts">${act?`<button class="sm p" data-pr="${eid}">⬆ ترقية</button> <button class="sm" data-mv="${eid}">↔ نقل</button> `:''}<button class="sm" data-ee="${eid}">تعديل البيانات</button> <button class="sm" data-addpen="${eid}">+ جزاء</button></div></div>
  <div class="tabs">${[['info','المعلومات الأساسية'],['chg','الترقيات والنقل'],['pen','الجزاءات'],['tl','السجل الزمني']].map(([k,l])=>`<button class="${ptab===k?'on':''}" data-pt="${k}">${l}</button>`).join('')}</div>
  <div class="card">${ptab==='info'?`<div class="pfinfo">${kv}</div>`:`<div class="tw">${ptab==='pen'?pRows:ptab==='tl'?tlRows:chRows}</div>`}</div>`}
 const KPI_META={
@@ -265,6 +268,7 @@ function bind(){const $$=(s,f)=>document.querySelectorAll(s).forEach(f);const on
  $$('[data-pt]',b=>b.onclick=()=>{ptab=b.dataset.pt;draw()});
  $$('[data-pr]',b=>b.onclick=()=>{const a=empAs(+b.dataset.pr);if(!a)return;modal('ترقية الموظف',S('t','الوظيفة الجديدة',tOpts(a.t))+F('d','تاريخ السريان',today(),'date')+F('r','السبب'),0,g=>{const t=+g('t');if(!t)fail('اختر الوظيفة');if(t===a.t)fail('نفس الوظيفة');transfer(+b.dataset.pr,a.b,t,g('d'),g('r')||'ترقية')})});
  $$('[data-mv]',b=>b.onclick=()=>{const a=empAs(+b.dataset.mv);if(!a)return;modal('نقل الموظف',S('b','الفرع الجديد',allBranchOpts(a.b))+F('d','تاريخ السريان',today(),'date')+F('r','السبب'),0,g=>{const bb=+g('b');if(!bb)fail('اختر الفرع');if(bb===a.b)fail('نفس الفرع');transfer(+b.dataset.mv,bb,a.t,g('d'),g('r')||'نقل')})});
+ $$('[data-ee]',b=>b.onclick=()=>editEmp(+b.dataset.ee));
  $$('[data-addpen]',b=>b.onclick=()=>addPenalty(+b.dataset.addpen));
  $$('[data-delpen]',b=>b.onclick=()=>{const x=+b.dataset.delpen;if(!confirm('حذف الجزاء نهائيًا؟'))return;D.ev=D.ev.filter(e=>e.id!==x);save();draw()});
  on('#addA',()=>modal('إضافة منطقة',F('n','اسم المنطقة')+F('m','مدير المنطقة'),0,g=>{if(!g('n').trim())fail('الاسم مطلوب');if(D.areas.some(a=>a.name===g('n').trim()))fail('الاسم مستخدم');D.areas.push({id:id(),name:g('n').trim(),manager:g('m').trim()})}));
@@ -317,11 +321,11 @@ function xlsxBuild(sheets){const n=sheets.length;
  return zipStore(files)}
 function dlb(u8,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function exportXlsx(){
- const dataRows=[['كود المنطقة','مدير المنطقة','الفرع','الوظيفة','الكود','الموظف','الهاتف','تاريخ التعيين','الحالة']];
+ const dataRows=[['كود المنطقة','مدير المنطقة','الفرع','الوظيفة','الكود','الموظف','الهاتف','تاريخ الميلاد','العنوان','تاريخ التعيين','الحالة']];
  const slots=D.slots.filter(s=>!s.gone).sort((x,y)=>{const X=by(D.branches,x.b)||{name:'',area:0},Y=by(D.branches,y.b)||{name:'',area:0};return (X.area-Y.area)||String(X.name).localeCompare(String(Y.name),'ar')||(x.t-y.t)});
  for(const s of slots){const b=by(D.branches,s.b)||{name:'',area:0},a=by(D.areas,b.area)||{name:'',manager:''},t=by(D.titles,s.t)||{name:''};
   const as=slotAs(s.id),e=as?by(D.emps,as.emp):null,occ=s.st==='occupied';
-  dataRows.push([a.name,a.manager||'',b.name,t.name,occ&&e?e.code:(s.st==='on_hold'?'Hold':'vacant'),occ&&e?e.name:'',occ&&e?(e.phone||''):'',as?as.hire:'',occ?'نشط':(s.st==='on_hold'?'Hold':'شاغر')])}
+  dataRows.push([a.name,a.manager||'',b.name,t.name,occ&&e?e.code:(s.st==='on_hold'?'Hold':'vacant'),occ&&e?e.name:'',occ&&e?(e.phone||''):'',occ&&e?(e.dob||''):'',occ&&e?(e.address||''):'',as?as.hire:'',occ?'نشط':(s.st==='on_hold'?'Hold':'شاغر')])}
  const planRows=[['المنطقة','الفرع','الوظيفة','المطلوب','الفعلي','Hold','شاغر','العجز']];
  const bs=D.branches.filter(b=>b.active).sort((x,y)=>(x.area-y.area)||String(x.name).localeCompare(String(y.name),'ar'));
  for(const b of bs)for(const t of D.titles){const k=b.id+'|'+t.id;if(D.plan[k]===undefined)continue;
@@ -390,7 +394,7 @@ function parseCsv(text){text=String(text||'').replace(/^\uFEFF/,'');const rows=[
   else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
   else if(ch!=='\r')cell+=ch}
  row.push(cell);if(row.length>1||row[0]!=='')rows.push(row);return rows}
-const XHDR={area:['productionlinesalesarea','كودالمنطقة','المنطقة','منطقة','areacode','area'],manager:['مديرالمنطقة','areamanager','manager','المدير'],branch:['productbranch','الفرع','فرع','branch','الفرعالفرع'],title:['tittle','title','الوظيفة','وظيفة','job','jobtitle','position'],code:['code','الكود','كود','كودالموظف','employeecode'],name:['name','الموظف','الاسم','اسمالموظف','employeename','الموظفبالكامل'],date:['transferhiringdate','تاريخالتعيين','تاريخالتوظيف','hiredate','hire','startdate','date'],status:['status','الحالة','حالة'],phone:['phone','الهاتف','الموبايل','mobile','رقمالهاتف']};
+const XHDR={area:['productionlinesalesarea','كودالمنطقة','المنطقة','منطقة','areacode','area'],manager:['مديرالمنطقة','areamanager','manager','المدير'],branch:['productbranch','الفرع','فرع','branch','الفرعالفرع'],title:['tittle','title','الوظيفة','وظيفة','job','jobtitle','position'],code:['code','الكود','كود','كودالموظف','employeecode'],name:['name','الموظف','الاسم','اسمالموظف','employeename','الموظفبالكامل'],date:['transferhiringdate','تاريخالتعيين','تاريخالتوظيف','hiredate','hire','startdate','date'],status:['status','الحالة','حالة'],phone:['phone','الهاتف','الموبايل','mobile','رقمالهاتف'],dob:['dob','dateofbirth','birthdate','تاريخالميلاد','ميلاد','الميلاد'],address:['address','العنوان','عنوان','مكانالسكن','السكن']};
 function xHeaderKey(s){const n=xnorm(s);for(const k in XHDR)if(XHDR[k].includes(n))return k;return ''}
 function xFindHeader(rows){for(let i=0;i<Math.min(rows.length,15);i++){const map={};let hits=0;
   (rows[i]||[]).forEach((c,ci)=>{const k=xHeaderKey(c);if(k&&map[k]===undefined){map[k]=ci;hits++}});
@@ -404,7 +408,7 @@ function normDate(v){const s=String(v==null?'':v).trim();if(!s)return '';
  return ''}
 function xRecords(rows){const hdr=xFindHeader(rows),map=hdr?hdr.map:{area:0,branch:1,code:2,name:3,title:4,date:5},start=hdr?hdr.row+1:0,out=[];
  for(let i=start;i<rows.length;i++){const r=rows[i]||[],get=k=>map[k]===undefined?'':String(r[map[k]]==null?'':r[map[k]]).trim();
-  let areaRaw=get('area'),manager=get('manager'),branch=get('branch'),title=get('title'),code=get('code'),name=get('name'),date=get('date'),status=get('status'),phone=get('phone');
+  let areaRaw=get('area'),manager=get('manager'),branch=get('branch'),title=get('title'),code=get('code'),name=get('name'),date=get('date'),status=get('status'),phone=get('phone'),dob=get('dob'),address=get('address');
   if(!branch&&!code&&!name&&!title&&!areaRaw)continue;
   if(!branch)continue;
   let area='';
@@ -420,7 +424,7 @@ function xRecords(rows){const hdr=xFindHeader(rows),map=hdr?hdr.map:{area:0,bran
   else if(/^(hold|هولد|معلق|onhold)$/.test(cs))kind='hold';
   else kind='active';
   if(kind==='active'&&!name&&!code)continue;
-  out.push({area,manager,branch,title,code:kind==='active'?code:'',name,date:normDate(date),kind,phone})}
+  out.push({area,manager,branch,title,code:kind==='active'?code:'',name,date:normDate(date),kind,phone,dob:normDate(dob),address})}
  return out}
 async function fileRows(file){const buf=new Uint8Array(await file.arrayBuffer());
  if(buf[0]===0xD0&&buf[1]===0xCF&&buf[2]===0x11&&buf[3]===0xE0)throw new Error('ملف .xls قديم غير مدعوم — افتحه في Excel واعمله حفظ باسم .xlsx');
@@ -481,11 +485,13 @@ function applyImport(recs){
     let changed=false;const nm=String(rec.name||'').trim();
     if(nm&&nm!=='بدون اسم'&&nm!==e.name){e.name=nm;changed=true}
     if(rec.phone&&rec.phone!==(e.phone||'')){e.phone=rec.phone;changed=true}
+    if(rec.dob&&rec.dob!==(e.dob||'')){e.dob=rec.dob;changed=true}
+    if(rec.address&&rec.address!==(e.address||'')){e.address=String(rec.address).trim();changed=true}
     const a=empAs(e.id);
     if(a&&a.b===rec.b&&a.t===rec.t){if(changed)st.empUpd++;continue}
     if(a){transfer(e.id,rec.b,rec.t,impDate(rec.date,a.start),'استيراد Excel');st.moved++}
     else{place(e,rec.b,rec.t,rec.date);st.empUpd++}}
-   else{const e2={id:id(),code:code||genCode(),name:String(rec.name||'').trim()||'بدون اسم',phone:rec.phone||'',nid:''};
+   else{const e2={id:id(),code:code||genCode(),name:String(rec.name||'').trim()||'بدون اسم',phone:rec.phone||'',nid:'',dob:rec.dob||'',address:String(rec.address||'').trim()};
     if(D.emps.some(x=>xnorm(x.code)===xnorm(e2.code)))e2.code=genCode();
     D.emps.push(e2);
     try{place(e2,rec.b,rec.t,rec.date)}catch(err){D.emps.pop();throw err}
@@ -523,6 +529,6 @@ async function impExcel(input){const f=input.files&&input.files[0];if(!f)return;
 function dl(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function reqM(b,t){modal('تحديد المطلوب',S('b','الفرع',brOpts(b))+S('t','الوظيفة',tOpts(t))+F('n','العدد المطلوب',D.plan[b+'|'+t]??1,'number')+F('d','تاريخ السريان',today(),'date')+'<div class="note">زيادة العدد تنشئ شواغر جديدة بأرقام ثابتة. تقليله يلغي الشواغر المفتوحة فقط.</div>',0,g=>{if(!g('b')||!g('t'))fail('اختر الفرع والوظيفة');setReq(+g('b'),+g('t'),g('n'),g('d'))})}
 function addEmp(slot){const bs=D.branches.filter(b=>b.active);if(!bs.length){alert('أضف فرعًا أولًا من الإعدادات');return}
- modal(slot?'تعيين في الشاغر '+slot.code:'إضافة موظف',F('code','كود الموظف (اختياري)')+F('name','الاسم بالكامل')+F('phone','الهاتف')+F('nid','الرقم القومي')+(slot?`<input type="hidden" name="b" value="${slot.b}"><input type="hidden" name="t" value="${slot.t}">`:S('b','الفرع',brOpts())+S('t','الوظيفة',tOpts()))+F('date','تاريخ التعيين',today(),'date'),0,(g)=>{const c=hire({code:g('code'),name:g('name'),phone:g('phone'),nid:g('nid'),b:+g('b'),t:+g('t'),date:g('date'),slot:slot?slot.id:0});alert('تم التعيين في الشاغر '+c)})}
+ modal(slot?'تعيين في الشاغر '+slot.code:'إضافة موظف',F('code','كود الموظف (اختياري)')+F('name','الاسم بالكامل')+F('phone','الهاتف')+F('nid','الرقم القومي')+F('dob','تاريخ الميلاد','','date')+F('address','العنوان')+(slot?`<input type="hidden" name="b" value="${slot.b}"><input type="hidden" name="t" value="${slot.t}">`:S('b','الفرع',brOpts())+S('t','الوظيفة',tOpts()))+F('date','تاريخ التعيين',today(),'date'),0,(g)=>{const c=hire({code:g('code'),name:g('name'),phone:g('phone'),nid:g('nid'),dob:g('dob'),address:g('address'),b:+g('b'),t:+g('t'),date:g('date'),slot:slot?slot.id:0});alert('تم التعيين في الشاغر '+c)})}
 boot();
 </script></body></html>

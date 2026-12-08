@@ -1605,33 +1605,55 @@ function xs(name,head,widths,rows){
  const br=rows.map((r,i)=>`<Row ss:Height="21">`+r.map(v=>xc(v,i%2?"a":"c")).join("")+`</Row>`).join("");
  return `<Worksheet ss:Name="${xe(name)}"><Table>${cols}${hr}${br}</Table><AutoFilter x:Range="R1C1:R${rows.length+1}C${head.length}"/><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><FreezePanes/><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`;
 }
-function exportExcel(){
+async function exportExcel(){
  const B='<Borders>'+['Bottom','Top','Left','Right'].map(p=>`<Border ss:Position="${p}" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D9D9D9"/>`).join("")+'</Borders>';
  const style=(id,fill,align,num)=>`<Style ss:ID="${id}"><Alignment ${align||'ss:Vertical="Center" ss:WrapText="1"'}/>${fill?`<Interior ss:Color="${fill}" ss:Pattern="Solid"/>`:""}<Font ss:FontName="Cairo" ss:Size="10"${id==="h"?' ss:Bold="1" ss:Color="#FFFFFF"':""}/>${B}${num?"":'<NumberFormat ss:Format="@"/>'}</Style>`;
  const styles='<Styles>'+style("h","#C8102E")+style("c","")+style("a","#F5F7FA")+style("n","",'ss:Horizontal="Right" ss:Vertical="Center"',1)+style("an","#F5F7FA",'ss:Horizontal="Right" ss:Vertical="Center"',1)+'</Styles>';
  const keys=["ref","submittedAt","entry","branch","position","name","gender","dob","nid","phone","whatsapp","email","address","lat","lng","edu","major","year","gradYear","hasExp","lastEmployer","lastTitle","lastDuration","leaveReason","skills","startWhen","shifts","salary","source","notes","lang","Status","StatusChangedAt","HRComment","ResponsibleHR","PrepHire","PrepEnd","PrepOut","EmpCode","photo","RejectSentAt","Nearest 1","Distance 1 (km)"];
- const heads=["رقم الطلب","تاريخ التقديم","قناة التقديم","الفرع","الوظيفة","الاسم","النوع","تاريخ الميلاد","الرقم القومي","الموبايل","واتساب","البريد","العنوان","خط العرض","خط الطول","المؤهل","التخصص","الفرقة","سنة التخرج","خبرة سابقة","آخر جهة عمل","المسمى الوظيفي","مدة العمل","سبب ترك العمل","المهارات","متاح امتى","الورديات","الراتب المتوقع","المصدر","ملاحظات المتقدم","اللغة","الحالة","تاريخ تغيير الحالة","تعليق الموارد البشرية","المسؤول HR","تاريخ التعيين","انتهاء العقد","خارج الفترة","كود الموظف","الصورة","تاريخ إرسال الرفض","أقرب فرع","المسافة (كم)"];
- const widths=[95,120,85,190,150,230,70,110,150,120,120,200,260,85,85,140,230,80,100,100,180,170,110,220,250,110,90,110,140,260,70,150,140,260,190,110,110,90,110,330,140,200,110];
- const val=(r,k)=>{
-  if(k==="Status")return stT(r.Status);
-  if(k==="ResponsibleHR")return r.ResponsibleHR||((hrById(r._hr)||{}).name||"");
-  if(k==="photo")return r.photoId?"https://drive.google.com/file/d/"+encodeURIComponent(r.photoId)+"/view":"";
-  return dv(r,k);
- };
- const apps=ROWS.map(r=>keys.map(k=>val(r,k)));
- const today=new Date().toISOString().slice(0,10),hired=ROWS.filter(r=>r.Status==="Hired").length;
- const sum=[["الأرقام الرئيسية","إجمالي الطلبات",ROWS.length],["الأرقام الرئيسية","طلبات اليوم",ROWS.filter(r=>String(r.submittedAt||"").slice(0,10)===today).length],["الأرقام الرئيسية","تم التعيين",hired],["الأرقام الرئيسية","نسبة التحويل",(ROWS.length?Math.round(hired/ROWS.length*100):0)+"%"]];
- Object.keys(ST).forEach(k=>sum.push(["الحالات",stT(k),ROWS.filter(r=>r.Status===k).length]));
- [...new Set(ROWS.map(r=>r.position).filter(Boolean))].sort().forEach(k=>sum.push(["الوظائف",dv({position:k},"position"),ROWS.filter(r=>r.position===k).length]));
- [...new Set(ROWS.map(r=>r.branch).filter(Boolean))].sort().forEach(k=>sum.push(["الفروع",k,ROWS.filter(r=>r.branch===k).length]));
+ const heads=["رقم الطلب","تاريخ التقديم","قناة التقديم","الفرع","الوظيفة المتقدمة","الاسم الكامل","النوع","تاريخ الميلاد","الرقم القومي","رقم الموبايل","رقم واتساب","البريد الإلكتروني","العنوان","Latitude","Longitude","المؤهل الدراسي","التخصص / القسم","سنة الدراسة","سنة التخرج","هل لديك خبرة سابقة؟","آخر جهة عمل","المسمى الوظيفي","مدة العمل","سبب ترك آخر عمل","مهارات","متى يمكنه البدء؟","الورديات","الراتب المتوقع","كيف عرفت عن الوظيفة؟","ملاحظات إضافية","لغة النموذج","حالة الطلب","تاريخ تغيير الحالة","تعليق الموارد البشرية","اسم مسؤول HR","تاريخ التعيين","انتهاء العقد","خارج الفترة","كود الموظف","رابط الصورة","تاريخ إرسال الرفض","أقرب فرع","المسافة (كم)"];
+ const widths=[90,120,90,160,140,220,70,95,150,120,120,200,240,90,90,110,140,90,90,120,160,150,90,170,180,110,120,100,140,200,80,120,130,220,150,110,110,90,90,260,130,160,90];
+ const cell=(v,n,alt)=>{const s=v==null?"":String(v);const num=n&&!isNaN(Number(s))&&s!=="";const st=(alt?(num?"an":"a"):(num?"n":"c"));return '<Cell ss:StyleID="'+st+'"><Data ss:Type="'+(num?"Number":"String")+'">'+xe(s)+'</Data></Cell>'};
+ const xs=(name,head,w,rowArr)=>{const cols=w.map(n=>`<Column ss:Width="${n}"/>`).join("");const hr="<Row ss:Height=\"20\">"+head.map(h=>'<Cell ss:StyleID="h"><Data ss:Type="String">'+xe(h)+"</Data></Cell>").join("")+"</Row>";const br=rowArr.map((r,i)=>`<Row>${r.map((v,j)=>cell(v,head[j]==="المسافة (كم)",i%2)).join("")}</Row>`).join("");
+ return `<Worksheet ss:Name="${xe(name)}"><Table>${cols}${hr}${br}</Table><AutoFilter x:Range="R1C1:R${rowArr.length+1}C${head.length}"/><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><FreezePanes/><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`;
+};
+ const appRows=list=>list.map(r=>{const o={...r,entry:r.entry==="QR"?r.entry:"رابط مباشر",_hr:r.ResponsibleHR||((hrById(r._hr)||{}).name)||"",photo:photoUrl(r.photo)||r.photo||"",EmpCode:empCode(r),PrepHire:hireDate(r),PrepEnd:endDate(r),PrepOut:isOut(r)?"نعم":"لا"};const n=near(r)[0];o["Nearest 1"]=n?n[0]+(n[1]?" ("+n[1]+")":""):"";o["Distance 1 (km)"]=n?n[1]:"";return keys.map(k=>o[k])});
+ const appsAll=appRows(ROWS);
+ const sum=[];STAGES.forEach(st=>sum.push(["الحالة",st,ROWS.filter(r=>r.Status===st).length]));
+ BRM.forEach(b=>sum.push(["الفرع",b.name,ROWS.filter(r=>r.branch===b.name).length]));
+ [["Stores","STORES"],["HQ","HQ"],["Wearhouse","WEARHOUSE"]].forEach(([k,ar])=>sum.push(["نوع الفرع",k,ROWS.filter(r=>{const b=brObj(r.branch);if(k==="Stores")return b&&b.mgr;const kk=brKey(r.branch);return (k==="HQ"&&kk==="hq")||(k==="Wearhouse"&&kk==="wearhouse")}).length]));
  sum.push(["المصدر","QR",ROWS.filter(r=>r.entry==="QR").length],["المصدر","رابط مباشر",ROWS.filter(r=>r.entry!=="QR").length]);
  HRS.forEach(h=>sum.push(["الموارد البشرية",h.name,ROWS.filter(r=>(r.ResponsibleHR||"")===h.name||r._hr===h.id).length]));
- const prep=ROWS.filter(r=>r.Status==="Hired").map(r=>[r.ref,r.name,r.branch,dv(r,"position"),(hrById(r._hr)||{}).name||"",empCode(r),hireDate(r),endDate(r),prepDays(r)??"",({pass:"نجحت",pending:"تحت المتابعة",fail:"لم تنجح"})[prepStat(r)]||prepStat(r),isOut(r)?"نعم":"لا"]);
- const set=[];BRM.forEach(b=>set.push(["الفروع",b.name,b.area||"",b.mgr||"",b.off?"متوقف":"نشط"]));POS.forEach(p=>set.push(["الوظائف",p,"","",""]));HRS.forEach(h=>set.push(["الموارد البشرية",h.name,"","",""]));
- const sheets=[xs("كل الطلبات",heads,widths,apps),xs("ملخص الداش بورد",["القسم","البند","القيمة"],[150,240,100],sum),xs("فترة الاختيار",["رقم الطلب","الاسم","الفرع","الوظيفة","المسؤول HR","كود الموظف","تاريخ التعيين","انتهاء العقد","الأيام","الحالة","خارج الفترة"],[95,230,190,150,190,110,110,110,80,140,100],prep),xs("الإعدادات",["القسم","الاسم","المنطقة","المدير","الحالة"],[150,240,170,190,100],set)];
+ const prepAll=ROWS.filter(r=>r.Status==="Hired").map(r=>[r.ref,r.name,r.branch,dv(r,"position"),(hrById(r._hr)||{}).name||"",empCode(r),hireDate(r),endDate(r),prepDays(r)??"",({pass:"نجحت",pending:"تحت المتابعة",fail:"لم تنجح"})[prepStat(r)]||prepStat(r),isOut(r)?"نعم":"لا"]);
+ const setRows=[];BRM.forEach(b=>setRows.push(["الفروع",b.name,b.area||"",b.mgr||"",b.off?"متوقف":"نشط"]));POS.forEach(p=>setRows.push(["الوظائف",p,"","",""]));HRS.forEach(h=>setRows.push(["الموارد البشرية",h.name,"","",""]));
+ let sheets=[],name="MC_HR_";
+ if(S.tab==="dash"){
+  sheets=[xs("كل الطلبات",heads,widths,appsAll),xs("ملخص الداش بورد",["القسم","البند","القيمة"],[150,240,100],sum),xs("فترة الاختيار",["رقم الطلب","الاسم","الفرع","الوظيفة","المسؤول HR","كود الموظف","تاريخ التعيين","انتهاء العقد","الأيام","الحالة","خارج الفترة"],[95,230,190,150,190,110,110,110,80,140,100],prepAll),xs("الإعدادات",["القسم","الاسم","المنطقة","المدير","الحالة"],[150,240,170,190,100],setRows)];
+  name+="All_";
+ }else if(S.tab==="prep"){
+  const rows=prepRows().slice().sort((a,b)=>{const o={fail:0,pending:1,pass:2};return (o[prepStat(a)]-o[prepStat(b)])||((prepDays(b)??-1)-(prepDays(a)??-1))});
+  const prep=rows.map(r=>[r.ref,r.name,r.branch,dv(r,"position"),(hrById(r._hr)||{}).name||"",empCode(r),hireDate(r),endDate(r),prepDays(r)??"",({pass:"نجحت",pending:"تحت المتابعة",fail:"لم تنجح"})[prepStat(r)]||prepStat(r),isOut(r)?"نعم":"لا"]);
+  sheets=[xs("فترة الاختيار",["رقم الطلب","الاسم","الفرع","الوظيفة","المسؤول HR","كود الموظف","تاريخ التعيين","انتهاء العقد","الأيام","الحالة","خارج الفترة"],[95,230,190,150,190,110,110,110,80,140,100],prep)];
+  name+="Prep_";
+ }else if(S.tab==="bdata"){
+  const st=await loadWFForBranches();
+  if(!st){alert(T("تعذر تحميل بيانات الفروع","Could not load branches data"));return;}
+  const areas=new Map((st.areas||[]).map(a=>[a.id,a]));
+  const q=($("#bdq")?$("#bdq").value:"").trim().toLowerCase();
+  const rows=(st.branches||[]).filter(b=>b.active!==false).map(b=>{const area=areas.get(b.area)||{};const mgr=_wfMgr(st,b.id);return {branch:b.name,area:area.name||'',areaMgr:area.manager||'',mgr:mgr.name,mgrPhone:mgr.phone,mgrTitle:mgr.title,map:b.map||''};}).filter(r=>!q||[r.branch,r.area,r.areaMgr,r.mgr,r.mgrPhone].some(v=>String(v||"").toLowerCase().includes(q))).sort((a,b)=> (a.area+a.branch).localeCompare(b.area+b.branch,'en')).map(r=>[r.area,r.areaMgr,r.branch,r.mgr,r.mgrTitle,r.mgrPhone,r.map]);
+  sheets=[xs("الفروع واللوكيشن",["المنطقة","مدير المنطقة","الفرع","مدير الفرع/المسؤول","الوظيفة","موبايل","اللوكيشن"],[160,160,220,180,140,140,320],rows)];
+  name+="Branches_";
+ }else if(S.tab==="set"){
+  sheets=[xs("الإعدادات",["القسم","الاسم","المنطقة","المدير","الحالة"],[150,240,170,190,100],setRows)];
+  name+="Settings_";
+ }else{
+  const rows=listRows();
+  sheets=[xs("الطلبات",heads,widths,appRows(rows))];
+  name+=(S.tab||"Requests")+"_";
+ }
  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+styles+sheets.join("")+'</Workbook>';
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([xml],{type:"application/vnd.ms-excel;charset=utf-8"}));a.download="MC_HR_"+new Date().toISOString().slice(0,10)+".xls";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([xml],{type:"application/vnd.ms-excel;charset=utf-8"}));a.download=name+new Date().toISOString().slice(0,10)+".xls";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
 }
+
 $("#csv").onclick=exportExcel;
 $("#toplogo").src=MCLOGO;$("#loginLogo").src=MCLOGO;
 setLangUI();

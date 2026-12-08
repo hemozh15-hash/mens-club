@@ -257,6 +257,30 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
  .ptl-h{font-size:12px}
  .doc-meta div{min-width:100px}
 }
+
+/* === Sidebar layout (new shape) === */
+.appshell{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+.side{background:#16171a;color:#f3f3f3;padding:20px 16px;display:flex;flex-direction:column;gap:16px;border-inline-end:1px solid #000;position:sticky;top:0;height:100vh;overflow:auto}
+.sbrand{display:flex;align-items:center;gap:12px;padding:4px 6px 16px;border-bottom:1px solid #2b2e33}
+.sbrand .slogo{width:52px;height:52px;border-radius:12px;background:#fff;overflow:hidden;flex:none;border:2px solid rgba(215,25,32,.35);display:grid;place-items:center}
+.sbrand .slogo img{width:100%;height:100%;object-fit:contain;display:block}
+.sbrand .bname{font-weight:800;font-size:16px;color:#fff;line-height:1.2}.sbrand .bname b{color:#ffb3b7}.sbrand .bname small{display:block;color:#c9cbcf;font-size:10px;font-weight:700;margin-top:2px;letter-spacing:.4px}
+.nav-label{font-size:11px;color:#8f949b;padding:0 10px;font-weight:800}
+.snav{display:grid;gap:6px}
+.snav .btn,.side .tabstrip .btn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border-radius:12px;border:0;background:transparent;color:#d7d9dd;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;text-align:right;font-family:inherit;justify-content:flex-start}
+.snav .btn:hover,.side .tabstrip .btn:hover{background:#23252a;color:#fff;border-color:transparent}
+.snav .btn.on,.side .tabstrip .btn.on{background:rgba(215,25,32,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(215,25,32,.35)}
+.side .tabstrip{display:grid;gap:6px;padding:0;margin:0;border:0;background:transparent}
+.sfoot{margin-top:auto;border-top:1px solid #2b2e33;padding:14px 8px;color:#9a9ea5;font-size:12px;line-height:1.9}
+.mainwrap{min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+.topbar{min-height:74px;background:#fff;border-bottom:3px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:16px;position:sticky;top:0;z-index:6;flex-wrap:wrap}
+.topbar .crumb{font-size:12px;color:var(--mu);font-weight:700}
+.topbar .ptitle{display:block;font-size:24px;color:var(--ink);margin-top:2px;font-weight:800}
+.topbar .topact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.topbar .conn{margin-top:0}
+#app .wrap{max-width:none;margin:0;padding:18px 24px}
+@media(max-width:900px){.appshell{grid-template-columns:1fr}.side{position:relative;height:auto}.topbar{position:relative}#app .wrap{padding:12px}}
+@media print{.side,.topbar .topact .btn:not(#prt){display:none!important}.appshell{display:block}.side{display:none!important}.topbar{position:static;border:0;padding:0 0 8px}}
 </style>
 </head>
 <body>
@@ -264,11 +288,47 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
 
 <div id="app" class="hide">
  <div id="demo" class="hide noprint" style="background:#fff3cd;color:#664d03;text-align:center;padding:6px;font-size:13px;font-weight:600" data-ar="نسخة تجريبية ببيانات وهمية، التعديلات هنا مش بتتحفظ" data-en="Demo mode with sample data — changes are not saved">نسخة تجريبية ببيانات وهمية، التعديلات هنا مش بتتحفظ</div>
- <div class="top">
-   <div class="brandwrap"><img class="toplogo" id="toplogo" alt="MC Men's Club"><div class="logo">MC <b>MEN'S CLUB</b> | <span class="mix"><span class="mix-ar">الموارد البشرية</span><span class="mix-en">Human Resources</span></span><div class="own">EBRAHIM HASSAN <span>· HR ADMINISTRATION</span></div><span id="conn" class="conn">⏳ بنفحص الاتصال...</span></div></div>
-  <div class="topact noprint"><a class="btn" id="apply" href="https://hemozh15-hash.github.io/mens-club/" target="_blank" rel="noopener" data-ar="📝 استمارة التقديم" data-en="📝 Apply form">📝 استمارة التقديم</a><a class="btn" id="wf" href="https://hemozh15-hash.github.io/mens-club/workforce.html" target="_blank" rel="noopener" data-ar="📋 الشواغر والموظفين" data-en="📋 Vacancies & employees">📋 الشواغر والموظفين</a><button class="btn" id="lang">🌐 عربي</button><button class="btn" id="reload" data-ar="تحديث" data-en="Refresh">تحديث</button><button class="btn" id="clrtest" data-ar="🧪 مسح الاختبار" data-en="🧪 Clear test">🧪 مسح الاختبار</button><button class="btn" id="csv" data-ar="تصدير Excel" data-en="Export Excel">تصدير Excel</button><button class="btn r" id="prt" onclick="window.print()" data-ar="طباعة A4" data-en="Print A4">طباعة A4</button></div></div>
-  <div class="tabstrip noprint"><button class="btn" data-tab="dash" data-ar="الداش بورد" data-en="Dashboard">الداش بورد</button><button class="btn" data-tab="list" data-ar="الطلبات" data-en="Applications">الطلبات</button><button class="btn" data-tab="stores" data-ar="STORES" data-en="STORES">STORES</button><button class="btn" data-tab="hq" data-ar="HQ" data-en="HQ">HQ</button><button class="btn" data-tab="wearhouse" data-ar="WEARHOUSE" data-en="WEARHOUSE">WEARHOUSE</button><button class="btn" data-tab="pipe" data-ar="المراحل" data-en="Pipeline">المراحل</button><button class="btn" data-tab="prep" data-ar="فترة الاختيار" data-en="Preparation Period">فترة الاختيار</button><button class="btn" data-tab="bdata" data-ar="الفروع واللوكيشن" data-en="Branches & Locations">الفروع واللوكيشن</button><button class="btn" data-tab="set" data-ar="الإعدادات" data-en="Settings">الإعدادات</button></div>
- <div class="wrap">
+ <div class="appshell">
+  <aside class="side noprint">
+    <div class="sbrand">
+      <div class="slogo"><img id="toplogo" alt="MC Men's Club"></div>
+      <div class="bname">MEN'S CLUB <b>HR</b><small>RECRUITMENT SYSTEM</small></div>
+    </div>
+    <div class="nav-label">القائمة</div>
+    <div class="tabstrip snav" id="tabstrip">
+      <button class="btn" data-tab="dash" data-ar="📊 الداش بورد" data-en="📊 Dashboard">📊 الداش بورد</button>
+      <button class="btn" data-tab="list" data-ar="📄 الطلبات" data-en="📄 Applications">📄 الطلبات</button>
+      <div class="nav-label" style="margin:8px 0 2px">الأرشيف</div>
+      <button class="btn" data-tab="stores" data-ar="🏬 STORES" data-en="🏬 STORES">🏬 STORES</button>
+      <button class="btn" data-tab="hq" data-ar="🏢 HQ" data-en="🏢 HQ">🏢 HQ</button>
+      <button class="btn" data-tab="wearhouse" data-ar="📦 WEARHOUSE" data-en="📦 WEARHOUSE">📦 WEARHOUSE</button>
+      <div class="nav-label" style="margin:8px 0 2px">التعيين</div>
+      <button class="btn" data-tab="pipe" data-ar="🔁 المراحل" data-en="🔁 Pipeline">🔁 المراحل</button>
+      <button class="btn" data-tab="prep" data-ar="⏳ فترة الاختيار" data-en="⏳ Preparation Period">⏳ فترة الاختيار</button>
+      <button class="btn" data-tab="bdata" data-ar="📍 الفروع واللوكيشن" data-en="📍 Branches & Locations">📍 الفروع واللوكيشن</button>
+      <div class="nav-label" style="margin:8px 0 2px">النظام</div>
+      <a class="btn" id="wf" href="https://hemozh15-hash.github.io/mens-club/workforce.html" target="_blank" rel="noopener" data-ar="📋 الشواغر والموظفين" data-en="📋 Vacancies & employees" style="text-decoration:none">📋 الشواغر والموظفين</a>
+      <button class="btn" data-tab="set" data-ar="⚙️ الإعدادات" data-en="⚙️ Settings">⚙️ الإعدادات</button>
+    </div>
+    <div class="sfoot"><b>EBRAHIM HASSAN</b><br>HR ADMINISTRATION</div>
+  </aside>
+  <div class="mainwrap">
+   <div class="topbar noprint">
+     <div>
+       <div class="crumb">MC HR / لوحة الموارد البشرية</div>
+       <div class="ptitle" id="ptitleTop">لوحة المتابعة</div>
+       <span id="conn" class="conn">⏳ بنفحص الاتصال...</span>
+     </div>
+     <div class="topact">
+       <a class="btn" id="apply" href="https://hemozh15-hash.github.io/mens-club/" target="_blank" rel="noopener" data-ar="📝 استمارة التقديم" data-en="📝 Apply form">📝 استمارة التقديم</a>
+       <button class="btn" id="lang">🌐 عربي</button>
+       <button class="btn" id="reload" data-ar="تحديث" data-en="Refresh">تحديث</button>
+       <button class="btn" id="clrtest" data-ar="🧪 مسح الاختبار" data-en="🧪 Clear test">🧪 مسح الاختبار</button>
+       <button class="btn" id="csv" data-ar="تصدير Excel" data-en="Export Excel">تصدير Excel</button>
+       <button class="btn r" id="prt" onclick="window.print()" data-ar="طباعة A4" data-en="Print A4">طباعة A4</button>
+     </div>
+   </div>
+   <div class="wrap">
   <div class="pr" id="ptitle"></div>
   <div class="bar noprint"><span class="chip" data-p="1" data-ar="اليوم" data-en="Today">اليوم</span><span class="chip" data-p="7" data-ar="الأسبوع الماضي" data-en="Last week">الأسبوع الماضي</span><span class="chip" data-p="30" data-ar="آخر 30 يوم" data-en="Last 30 days">آخر 30 يوم</span><span class="chip" data-p="0" data-ar="الكل" data-en="All">الكل</span>
    <span><span data-ar="من" data-en="From">من</span> <input type="date" id="df"></span><span><span data-ar="إلى" data-en="To">إلى</span> <input type="date" id="dtt"></span>
@@ -290,6 +350,8 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
   <div id="prep" class="lo"></div>
   <div id="set" class="lo"></div>
  <div id="bdata" class="hide"></div>
+ </div>
+  </div>
  </div>
 </div>
 <div id="dt"></div>
@@ -777,6 +839,7 @@ const act=f=>{ACT.push(f);return ACT.length-1};
 
 /* ---------- الرسم ---------- */
 function draw(){
+ const _pt={dash:["لوحة المتابعة","Dashboard"],list:["الطلبات","Applications"],stores:["STORES","STORES"],hq:["HQ","HQ"],wearhouse:["WEARHOUSE","WEARHOUSE"],pipe:["المراحل","Pipeline"],prep:["فترة الاختيار","Preparation Period"],bdata:["الفروع واللوكيشن","Branches & Locations"],set:["الإعدادات","Settings"]}; const _p=_pt[S.tab]||_pt.dash; const _ptl=document.getElementById("ptitleTop"); if(_ptl) _ptl.textContent=(S.lang==="en"?_p[1]:_p[0]);
  $("#bdata").classList.toggle("hide",S.tab!=="bdata");
  document.querySelectorAll("[data-p]").forEach(c=>c.classList.toggle("on",!S.from&&!S.to&&+c.dataset.p===S.period));
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));

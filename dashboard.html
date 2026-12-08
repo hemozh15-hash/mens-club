@@ -979,14 +979,9 @@ function showLink(){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>prompt(T("انسخ الرابط:","Copy the link:"),u));
  else prompt(T("انسخ الرابط:","Copy the link:"),u);
 }
-let BDATA=[],BDATA_LOADED=false,WFBD=null;
-async function loadBranchesData(){
- if(BDATA_LOADED)return BDATA;
- try{const j=await api({action:"branchesdataload"});BDATA=(j&&j.rows)||[];BDATA_LOADED=true;}catch(e){BDATA=[];}
- return BDATA;
-}
-async function loadWFForBranches(){
- if(WFBD) return WFBD;
+let WFBD=null;
+async function loadWFForBranches(force){
+ if(WFBD && !force) return WFBD;
  try{const j=await api({action:"wfload"});WFBD=(j&&j.state)?j.state:null;}catch(e){WFBD=null;}
  return WFBD;
 }
@@ -1004,17 +999,14 @@ function _wfMgr(state, branchId){
 async function drawBranchesData(){
  const el=$("#bdata");
  el.innerHTML='<div class="card pad"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h3 class="t" style="margin:0">🏢 '+T("الفروع واللوكيشن","Branches & Locations")+'</h3><span class="hint" id="bdcount"></span></div><input id="bdq" placeholder="'+T("دوّر باسم الفرع أو المنطقة أو المدير...","Search branch / area / manager...")+'" style="width:100%;max-width:460px;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px"><div id="bdlist" class="hint">'+T("جارِ التحميل...","Loading...")+'</div></div>';
- const [bdRows,state]=await Promise.all([loadBranchesData(),loadWFForBranches()]);
+ const state=await loadWFForBranches();
  const count=$("#bdcount"),list=$("#bdlist");if(!count||!list)return;
  if(!state){ list.innerHTML=T("تعذر تحميل بيانات الشواغر.","Could not load workforce data."); return; }
- const mapByEn=new Map();
- (bdRows||[]).forEach(r=>{ if(r.branch) mapByEn.set(_bdNorm(r.en||r.branch), r); });
  const areas=new Map((state.areas||[]).map(a=>[a.id,a]));
  const rows=(state.branches||[]).filter(b=>b.active!==false).map(b=>{
   const area=areas.get(b.area)||{};
   const mgr=_wfMgr(state,b.id);
-  const loc=mapByEn.get(_bdNorm(b.name))||{};
-  return {branch:b.name, area:area.name||'', areaMgr:area.manager||'', mgr:mgr.name, mgrPhone:mgr.phone, mgrTitle:mgr.title, map:loc.map||''};
+  return {branch:b.name, area:area.name||'', areaMgr:area.manager||'', mgr:mgr.name, mgrPhone:mgr.phone, mgrTitle:mgr.title, map:b.map||''};
  }).sort((a,b)=> (a.area+a.branch).localeCompare(b.area+b.branch,'en'));
  count.textContent=T(rows.length+" فرع"," "+rows.length+" branches");
  const paint=()=>{

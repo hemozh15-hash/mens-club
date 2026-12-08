@@ -487,11 +487,11 @@ function xlsxBuild(sheets){const n=sheets.length;
  return zipStore(files)}
 function dlb(u8,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function exportXlsx(){
- const dataRows=[['كود المنطقة','مدير المنطقة','الفرع','الوظيفة','الكود','الموظف','الهاتف','تاريخ الميلاد','العنوان','تاريخ التعيين','الحالة']];
+ const dataRows=[['كود المنطقة','مدير المنطقة','الفرع','اللوكيشن','الوظيفة','الكود','الموظف','الهاتف','تاريخ الميلاد','العنوان','تاريخ التعيين','الحالة']];
  const slots=D.slots.filter(s=>!s.gone).sort((x,y)=>{const X=by(D.branches,x.b)||{name:'',area:0},Y=by(D.branches,y.b)||{name:'',area:0};return (X.area-Y.area)||String(X.name).localeCompare(String(Y.name),'ar')||(x.t-y.t)});
- for(const s of slots){const b=by(D.branches,s.b)||{name:'',area:0},a=by(D.areas,b.area)||{name:'',manager:''},t=by(D.titles,s.t)||{name:''};
+ for(const s of slots){const b=by(D.branches,s.b)||{name:'',area:0,map:''},a=by(D.areas,b.area)||{name:'',manager:''},t=by(D.titles,s.t)||{name:''};
   const as=slotAs(s.id),e=as?by(D.emps,as.emp):null,occ=s.st==='occupied';
-  dataRows.push([a.name,a.manager||'',b.name,t.name,occ&&e?e.code:(s.st==='on_hold'?'Hold':'vacant'),occ&&e?e.name:'',occ&&e?(e.phone||''):'',occ&&e?(e.dob||''):'',occ&&e?(e.address||''):'',as?as.hire:'',occ?'نشط':(s.st==='on_hold'?'Hold':'شاغر')])}
+  dataRows.push([a.name,a.manager||'',b.name,b.map||'',t.name,occ&&e?e.code:(s.st==='on_hold'?'Hold':'vacant'),occ&&e?e.name:'',occ&&e?(e.phone||''):'',occ&&e?(e.dob||''):'',occ&&e?(e.address||''):'',as?as.hire:'',occ?'نشط':(s.st==='on_hold'?'Hold':'شاغر')])}
  const planRows=[['المنطقة','الفرع','الوظيفة','المطلوب','الفعلي','Hold','شاغر','العجز']];
  const bs=D.branches.filter(b=>b.active).sort((x,y)=>(x.area-y.area)||String(x.name).localeCompare(String(y.name),'ar'));
  for(const b of bs)for(const t of D.titles){const k=b.id+'|'+t.id;if(D.plan[k]===undefined)continue;
@@ -560,7 +560,7 @@ function parseCsv(text){text=String(text||'').replace(/^\uFEFF/,'');const rows=[
   else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
   else if(ch!=='\r')cell+=ch}
  row.push(cell);if(row.length>1||row[0]!=='')rows.push(row);return rows}
-const XHDR={area:['productionlinesalesarea','كودالمنطقة','المنطقة','منطقة','areacode','area'],manager:['مديرالمنطقة','areamanager','manager','المدير'],branch:['productbranch','الفرع','فرع','branch','الفرعالفرع'],title:['tittle','title','الوظيفة','وظيفة','job','jobtitle','position'],code:['code','الكود','كود','كودالموظف','employeecode'],name:['name','الموظف','الاسم','اسمالموظف','اسمالموظفالموظفة','اسمالموظفة','employeename','الموظفبالكامل'],date:['transferhiringdate','تاريخالتعيين','تاريخالتوظيف','hiredate','hire','startdate','date'],status:['status','الحالة','حالة'],phone:['phone','الهاتف','الموبايل','المحمول','المحمول1','mobile','رقمالهاتف'],dob:['dob','dateofbirth','birthdate','تاريخالميلاد','ميلاد','الميلاد'],address:['address','العنوان','عنوان','مكانالسكن','السكن']};
+const XHDR={area:['productionlinesalesarea','كودالمنطقة','المنطقة','منطقة','areacode','area'],manager:['مديرالمنطقة','areamanager','manager','المدير'],branch:['productbranch','الفرع','فرع','branch','الفرعالفرع'],title:['tittle','title','الوظيفة','وظيفة','job','jobtitle','position'],code:['code','الكود','كود','كودالموظف','employeecode'],name:['name','الموظف','الاسم','اسمالموظف','اسمالموظفالموظفة','اسمالموظفة','employeename','الموظفبالكامل'],date:['transferhiringdate','تاريخالتعيين','تاريخالتوظيف','hiredate','hire','startdate','date'],status:['status','الحالة','حالة'],phone:['phone','الهاتف','الموبايل','المحمول','المحمول1','mobile','رقمالهاتف'],dob:['dob','dateofbirth','birthdate','تاريخالميلاد','ميلاد','الميلاد'],address:['address','العنوان','عنوان','مكانالسكن','السكن'],map:['map','location','اللوكيشن','لوكيشن','لينكاللوكيشن','رابطاللوكيشن','موقعالفرع','لينكالموقع']};
 function xHeaderKey(s){const n=xnorm(s);for(const k in XHDR)if(XHDR[k].includes(n))return k;return ''}
 function xFindHeader(rows){for(let i=0;i<Math.min(rows.length,15);i++){const map={};let hits=0;
   (rows[i]||[]).forEach((c,ci)=>{const k=xHeaderKey(c);if(k&&map[k]===undefined){map[k]=ci;hits++}});
@@ -576,7 +576,7 @@ function normDate(v){const s=String(v==null?'':v).trim();if(!s)return '';
  return ''}
 function xRecords(rows){const hdr=xFindHeader(rows),map=hdr?hdr.map:{area:0,branch:1,code:2,name:3,title:4,date:5},start=hdr?hdr.row+1:0,out=[],mode=hdr?hdr.mode:'full';
  for(let i=start;i<rows.length;i++){const r=rows[i]||[],get=k=>map[k]===undefined?'':String(r[map[k]]==null?'':r[map[k]]).trim();
-  let areaRaw=get('area'),manager=get('manager'),branch=get('branch'),title=get('title'),code=get('code'),name=get('name'),date=get('date'),status=get('status'),phone=get('phone'),dob=get('dob'),address=get('address');
+  let areaRaw=get('area'),manager=get('manager'),branch=get('branch'),title=get('title'),code=get('code'),name=get('name'),date=get('date'),status=get('status'),phone=get('phone'),dob=get('dob'),address=get('address'),mapUrl=get('map');
   code=code.replace(/\.0+$/,'').trim();
   if(mode==='empdata'){
    if(!code&&!name)continue;
@@ -598,7 +598,7 @@ function xRecords(rows){const hdr=xFindHeader(rows),map=hdr?hdr.map:{area:0,bran
   else if(/^(hold|هولد|معلق|onhold)$/.test(cs))kind='hold';
   else kind='active';
   if(kind==='active'&&!name&&!code)continue;
-  out.push({area,manager,branch,title,code:kind==='active'?code:'',name,date:normDate(date),kind,phone,dob:normDate(dob),address})}
+  out.push({area,manager,branch,title,code:kind==='active'?code:'',name,date:normDate(date),kind,phone,dob:normDate(dob),address,map:mapUrl})}
  return out}
 async function fileRows(file){const buf=new Uint8Array(await file.arrayBuffer());
  if(buf[0]===0xD0&&buf[1]===0xCF&&buf[2]===0x11&&buf[3]===0xE0)throw new Error('ملف .xls قديم غير مدعوم — افتحه في Excel واعمله حفظ باسم .xlsx');
@@ -659,11 +659,11 @@ function applyImport(recs){
   if(!a){st.unknown.add(key);return 0}
   if(manager&&manager!==a.manager)a.manager=manager;
   areaCache.set(key,a.id);return a.id};
- const ensureBranch=(name,areaId)=>{const key=xnorm(name);
-  if(branchCache.has(key)){const b=by(D.branches,branchCache.get(key));if(b&&areaId&&b.area!==areaId)b.area=areaId;return b.id}
+ const ensureBranch=(name,areaId,mapUrl)=>{const key=xnorm(name);
+  if(branchCache.has(key)){const b=by(D.branches,branchCache.get(key));if(b&&areaId&&b.area!==areaId)b.area=areaId;if(b&&mapUrl)b.map=mapUrl;return b.id}
   let b=D.branches.find(x=>xnorm(x.name)===key);
-  if(!b){b={id:id(),name:String(name).trim(),area:areaId||0,active:true};D.branches.push(b)}
-  else{if(!b.active)b.active=true;if(areaId&&b.area!==areaId)b.area=areaId}
+  if(!b){b={id:id(),name:String(name).trim(),area:areaId||0,active:true,map:mapUrl||''};D.branches.push(b)}
+  else{if(!b.active)b.active=true;if(areaId&&b.area!==areaId)b.area=areaId;if(mapUrl)b.map=mapUrl}
   branchCache.set(key,b.id);return b.id};
  const ensureTitle=name=>{let n=String(name||'').trim()||'Sales Representative';
   n=TMAP[xnorm(n)]||n;const key=xnorm(n);
@@ -684,7 +684,7 @@ function applyImport(recs){
  for(const r of recs){let areaId=ensureArea(r.area,r.manager);
   if(!areaId&&!r.area){const ex=D.branches.find(x=>xnorm(x.name)===xnorm(r.branch));if(ex)areaId=ex.area}
   if(!areaId){st.skip++;continue}
-  const b=ensureBranch(r.branch,areaId),t=ensureTitle(r.title),k=b+'|'+t;
+  const b=ensureBranch(r.branch,areaId,r.map),t=ensureTitle(r.title),k=b+'|'+t;
   const g=groups.get(k)||{b,t,active:[],vacant:0,hold:0};
   if(r.kind==='active')g.active.push({...r,b,t});else if(r.kind==='hold')g.hold++;else g.vacant++;
   groups.set(k,g)}

@@ -975,24 +975,24 @@ function printDocsReport(r,d){
  const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسوغات تعيين - ${esc(r.name||'')}</title>
  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
  <style>
-  @page{size:A4;margin:12mm 10mm 10mm 10mm}
-  body{font-family:Cairo,Arial,sans-serif;margin:0;background:#fff;color:#1a1a1a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .page{max-width:900px;margin:0 auto;padding:18px 18px 10px 18px}
-  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #d71920;padding:4px 0 12px 0;margin-bottom:14px}
-  .brand{font-weight:900;font-size:28px;color:#d71920;line-height:1.2;padding-top:2px}
+  @page{size:A4;margin:12mm}
+  body{font-family:Cairo,Arial,sans-serif;margin:0;background:#fff;color:#1a1a1a}
+  .page{max-width:900px;margin:0 auto;padding:28px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #d71920;padding-bottom:14px;margin-bottom:18px}
+  .brand{font-weight:900;font-size:28px;color:#d71920;line-height:1}
   .sub{color:#666;font-size:12px;margin-top:6px;font-weight:700}
-  .title{font-size:20px;font-weight:900;margin:0;line-height:1.7;padding-top:6px}
-  .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
-  .box{border:1px solid #eee;border-radius:10px;padding:8px 12px;background:#fafafa}
-  .k{color:#777;font-size:12px;font-weight:700}.v{font-size:14px;font-weight:800;margin-top:3px}
-  table{width:100%;border-collapse:collapse;margin-top:8px}
-  th,td{border:1px solid #e5e5e5;padding:8px 10px;text-align:right;font-size:13px}
+  .title{font-size:20px;font-weight:900;margin:0}
+  .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+  .box{border:1px solid #eee;border-radius:10px;padding:10px 12px;background:#fafafa}
+  .k{color:#777;font-size:12px;font-weight:700}.v{font-size:14px;font-weight:800;margin-top:4px}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{border:1px solid #e5e5e5;padding:10px;text-align:right;font-size:13px}
   th{background:#f7f7f7;font-weight:900}
   .ok{color:#1f7a3f;font-weight:900}.no{color:#c62828;font-weight:900}
-  .pledge{margin-top:14px;border:1px solid #f2dfae;background:#fffaf0;border-radius:12px;padding:14px;line-height:2;font-size:13px}
+  .pledge{margin-top:18px;border:1px solid #f2dfae;background:#fffaf0;border-radius:12px;padding:14px;line-height:1.9;font-size:13px}
   .pledge b{color:#7a4b00}
-  .sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px;page-break-inside:avoid}
-  .line{border-top:1px solid #999;margin-top:38px;padding-top:8px;color:#555;font-size:13px;font-weight:700;text-align:center}
+  .sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px}
+  .line{border-top:1px solid #999;margin-top:45px;padding-top:8px;color:#555;font-size:13px;font-weight:700;text-align:center}
   @media print{.noprint{display:none}.page{padding:0}}
  </style></head><body><div class="page">
   <div class="head"><div><div class="brand">MEN'S CLUB</div><div class="sub">HR & Recruitment</div></div><div style="text-align:left"><div class="title">إيصال استلام مسوغات تعيين</div><div class="sub">Onboarding Checklist — ${esc(date)}</div></div></div>
@@ -1004,7 +1004,7 @@ function printDocsReport(r,d){
    <div class="box"><div class="k">تاريخ الاستلام</div><div class="v">${esc(date)}</div></div>
    <div class="box"><div class="k">حالة المسوغات</div><div class="v">${miss.length?'<span class="no">ناقص ('+miss.length+')</span>':'<span class="ok">مكتمل</span>'}</div></div>
   </div>
-  <table><thead><tr><th style="width:50px">#</th><th>المستند</th><th style="width:140px">الحالة</th></tr></thead><tbody>
+  <table><thead><tr><th style="width:50px">#</th><th>المستند</th><th style="width:180px">الحالة</th></tr></thead><tbody>
    ${PREP_DOCS.map((x,i)=>{ const m=milState(d); let status=''; if(x.id==='military'){ if(m==='student') status='<span class="ok">طالب غير مطالب بأصل شهادة التجنيد</span>'; else if(m==='graduate_done') status='<span class="ok">تم الاستلام (خريج)</span>'; else if(m==='graduate') status='<span class="no">خريج — مطلوب أصل شهادة التجنيد</span>'; else status='<span class="no">لم يحدد</span>'; } else { status = d[x.id]?'<span class="ok">تم الاستلام</span>':'<span class="no">ناقص</span>'; } return `<tr><td>${i+1}</td><td>${esc(x.id==='military'?'موقف التجنيد':x.name)}</td><td>${status}</td></tr>`; }).join('')}
   </tbody></table>
   <div class="pledge"><b>⚠️ إقرار استكمال المسوغات:</b><br>
@@ -1014,7 +1014,7 @@ function printDocsReport(r,d){
    <div style="margin-top:8px;font-weight:800;color:#b42318">${miss.length?'المستندات الناقصة: '+esc(miss.map(x=>docMissingName(d,x)||x.name).join('، ')):'لا يوجد مستندات ناقصة.'}</div>
   </div>
   <div class="sign"><div><div class="line">توقيع الموظف</div></div><div><div class="line">توقيع مسؤول الموارد البشرية</div></div></div>
-  <div class="noprint" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:10px 18px;border:0;border-radius:10px;background:#d71920;color:#fff;font-weight:800;cursor:pointer;font-family:Cairo">طباعة</button></div>
+  <div class="noprint" style="margin-top:18px;text-align:center"><button onclick="window.print()" style="padding:10px 18px;border:0;border-radius:10px;background:#d71920;color:#fff;font-weight:800;cursor:pointer;font-family:Cairo">طباعة</button></div>
  </div></body></html>`;
  const w=window.open('','_blank'); if(!w){alert('اسمح بالنوافذ المنبثقة للطباعة'); return;} w.document.write(html); w.document.close();
 }

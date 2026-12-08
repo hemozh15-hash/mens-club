@@ -281,6 +281,10 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
 #app .wrap{max-width:none;margin:0;padding:18px 24px}
 @media(max-width:900px){.appshell{grid-template-columns:1fr}.side{position:relative;height:auto}.topbar{position:relative}#app .wrap{padding:12px}}
 @media print{.side,.topbar .topact .btn:not(#prt){display:none!important}.appshell{display:block}.side{display:none!important}.topbar{position:static;border:0;padding:0 0 8px}}
+
+.tw-top{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 4px}
+.tw-top>div{height:1px}
+[data-ref],[data-ep]{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -838,6 +842,24 @@ const go=o=>()=>{Object.assign(S,o);if(o.period!==undefined&&o.period!==null){S.
 const act=f=>{ACT.push(f);return ACT.length-1};
 
 /* ---------- الرسم ---------- */
+
+function syncHScroll(root=document){
+  root.querySelectorAll('.tw, .scroll, .mxwrap, .cols, .table-wrap, #prep, #list, .pipe, [style*="overflow:auto"], [style*="overflow-x:auto"]').forEach(w=>{
+    if(w.dataset.hsync) {
+      const bar=w._topbar; if(bar){ const inner=bar.firstChild; inner.style.width=w.scrollWidth+'px'; bar.style.display=w.scrollWidth>w.clientWidth+2?'block':'none'; bar.scrollLeft=w.scrollLeft; }
+      return;
+    }
+    w.dataset.hsync='1';
+    const bar=document.createElement('div'); bar.className='tw-top'; bar.innerHTML='<div></div>';
+    w.parentNode.insertBefore(bar,w); w._topbar=bar;
+    const inner=bar.firstChild;
+    const sync=()=>{ inner.style.width=w.scrollWidth+'px'; bar.style.display=w.scrollWidth>w.clientWidth+2?'block':'none'; };
+    bar.addEventListener('scroll',()=>{ if(bar._lock) return; w._lock=1; w.scrollLeft=bar.scrollLeft; w._lock=0; });
+    w.addEventListener('scroll',()=>{ if(w._lock) return; bar._lock=1; bar.scrollLeft=w.scrollLeft; bar._lock=0; });
+    if(window.ResizeObserver) new ResizeObserver(sync).observe(w);
+    sync();
+  });
+}
 function draw(){
  const _pt={dash:["لوحة المتابعة","Dashboard"],list:["الطلبات","Applications"],stores:["STORES","STORES"],hq:["HQ","HQ"],wearhouse:["WEARHOUSE","WEARHOUSE"],pipe:["المراحل","Pipeline"],prep:["فترة الاختيار","Preparation Period"],bdata:["الفروع واللوكيشن","Branches & Locations"],set:["الإعدادات","Settings"]}; const _p=_pt[S.tab]||_pt.dash; const _ptl=document.getElementById("ptitleTop"); if(_ptl) _ptl.textContent=(S.lang==="en"?_p[1]:_p[0]);
  $("#bdata").classList.toggle("hide",S.tab!=="bdata");
@@ -865,6 +887,7 @@ function draw(){
   $("#pvbar").innerHTML=PVS.map(([k,ar,en])=>`<span class="chip ${S.pview===k?"on":""}" data-a="${act(()=>{S.pview=k;try{localStorage.setItem("hrpv",k)}catch(e){}draw()})}">${T(ar,en)}</span>`).join("")+`<span style="font-size:12px;color:var(--mu);margin-inline-start:6px">${T("اضغط على أي طلب لفتح ملفه","Click any application to open it")}</span>`;
   pipeMode(S.pview);
   if(S.pview==="timeline")pipeTimeline(rows);else if(S.pview==="matrix")pipeMatrix(rows);else if(S.pview==="funnel")pipeFunnel(rows);else if(S.pview==="byhr")pipeByHR(rows);else pipeBoard(rows);}
+syncHScroll();
 }
 /* ---------- المراحل: 3 أوضاع عرض ---------- */
 const PVS=[["board","🗂️ اللوحة","🗂️ Board"],["timeline","⏳ الزمني","⏳ Timeline"],["matrix","🔥 خريطة الفروع","🔥 Branch heatmap"],["funnel","📊 قمع الفروع","📊 Branch funnel"],["byhr","👥 حسب الـ HR","👥 By HR"]];

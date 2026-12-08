@@ -34,7 +34,7 @@ input,select,textarea{font:inherit;padding:8px 12px;border:1px solid var(--line)
 .card{background:#fff;border:1px solid var(--line);border-radius:14px}.pad{padding:16px}
 .card h3.t{margin:0 0 12px;font-size:15px;color:var(--red)}
 table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--ink);color:#fff;text-align:right;padding:11px 14px;font-weight:600;font-size:13px;position:sticky;top:0;z-index:4}
-td{padding:11px 14px;border-bottom:1px solid #eee}tr.row{cursor:pointer}tr.row:hover{background:#fdf2f2}.scroll{overflow-x:auto}
+td{padding:11px 14px;border-bottom:1px solid #eee}tr.row{cursor:pointer}tr.row:hover{background:#fdf2f2}.scroll{overflow-x:auto;overflow-y:clip}
 .cols{display:flex;gap:12px;align-items:flex-start;overflow-x:auto}.col{flex:1;min-width:210px;background:#f1f1f1;border-radius:14px;padding:12px}
 .col h4{margin:0 0 10px;display:flex;justify-content:space-between}.pc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:13px}
 .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
@@ -207,11 +207,11 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
  td{padding:9px 10px}
  #list table{min-width:860px}
  #list{-webkit-overflow-scrolling:touch}
- #prep{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ #prep{overflow-x:auto;overflow-y:clip;-webkit-overflow-scrolling:touch}
  #prep table{min-width:880px}
  .cols{-webkit-overflow-scrolling:touch;padding-bottom:4px}
  .col{min-width:76vw}
- .mxwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .mxwrap{overflow-x:auto;overflow-y:clip;-webkit-overflow-scrolling:touch}
  .mx td.brcell{min-width:140px}
  .mx th,.mx td{font-size:11px}
  .mx th{padding:5px 6px}

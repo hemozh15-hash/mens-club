@@ -282,9 +282,9 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
 @media(max-width:900px){.appshell{grid-template-columns:1fr}.side{position:relative;height:auto}.topbar{position:relative}#app .wrap{padding:12px}}
 @media print{.side,.topbar .topact .btn:not(#prt){display:none!important}.appshell{display:block}.side{display:none!important}.topbar{position:static;border:0;padding:0 0 8px}}
 
-.tw-top{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 4px}
+.tw-top{overflow-x:auto;overflow-y:hidden;height:14px;margin:4px 0 0;position:sticky;bottom:0;z-index:6;background:#f3f3f3;border-top:1px solid #ddd;border-radius:8px}
 .tw-top>div{height:1px}
-[data-ref],[data-ep]{white-space:nowrap}
+[data-ref],[data-ep],[data-pf],.link,td:has([data-ref]),td:has([data-ep]),td:has([data-pf]),td:has(.link){white-space:nowrap}
 </style>
 </head>
 <body>
@@ -851,7 +851,7 @@ function syncHScroll(root=document){
     }
     w.dataset.hsync='1';
     const bar=document.createElement('div'); bar.className='tw-top'; bar.innerHTML='<div></div>';
-    w.parentNode.insertBefore(bar,w); w._topbar=bar;
+    w.parentNode.insertBefore(bar,w.nextSibling); w._topbar=bar;
     const inner=bar.firstChild;
     const sync=()=>{ inner.style.width=w.scrollWidth+'px'; bar.style.display=w.scrollWidth>w.clientWidth+2?'block':'none'; };
     bar.addEventListener('scroll',()=>{ if(bar._lock) return; w._lock=1; w.scrollLeft=bar.scrollLeft; w._lock=0; });

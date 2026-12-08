@@ -860,14 +860,121 @@ const hireDate=r=>{const p=PREP[rKey(r)]||{};return ("hire" in p)?(p.hire||""):(
 const endDate=r=>{const p=PREP[rKey(r)]||{};return ("end" in p)?(p.end||""):(r.PrepEnd||"")};
 const isOut=r=>{const p=PREP[rKey(r)]||{};return ("out" in p)?!!p.out:!!r.PrepOut};
 const empCode=r=>{const p=PREP[rKey(r)]||{};return ("code" in p)?(p.code||""):(r.EmpCode||"")};
+const PREP_DOCS=[
+ {id:'photos',name:'4 صور شخصية 4*6'},
+ {id:'birth',name:'أصل شهادة الميلاد'},
+ {id:'criminal',name:'أصل الفيش الجنائي'},
+ {id:'degree',name:'أصل المؤهل الدراسي'},
+ {id:'military',name:'أصل موقف التجنيد'},
+ {id:'insurance',name:'برينت تأميني'},
+ {id:'workoffice',name:'كعب عمل'},
+ {id:'idcopy',name:'صورة البطاقة الشخصية'},
+ {id:'med111',name:'النموذج الطبي استمارة 111'}
+];
+const docsOf=r=>{const p=PREP[rKey(r)]||{}; if("docs" in p) return (p.docs&&typeof p.docs==='object')?p.docs:{}; try{const j=JSON.parse(r.PrepDocs||"{}"); return j&&typeof j==='object'?j:{}}catch(e){return {}}};
+const docsTouched=r=>{const p=PREP[rKey(r)]||{}; if("docs" in p) return true; const s=String(r.PrepDocs||"").trim(); return !!(s && s!=='{}');};
+const docsCount=r=>{const d=docsOf(r); return PREP_DOCS.filter(x=>!!d[x.id]).length};
+const docsStat=r=>{const n=docsCount(r),total=PREP_DOCS.length; if(!docsTouched(r) && n===0) return {n,total,cls:'hl',txt:T('لم يبدأ','Not started')}; if(n===total) return {n,total,cls:'ok',txt:T('مكتمل','Complete')}; return {n,total,cls:'n',txt:T('ناقص','Missing')+' ('+(total-n)+')'}};
 const prepDays=r=>{const h=hireDate(r);if(!h)return null;const d=Math.floor((Date.now()-new Date(h).getTime())/864e5);return isNaN(d)?null:d};
 const prepStat=r=>{if(isOut(r)||endDate(r))return "fail";const d=prepDays(r);if(d==null)return "pending";return d>=90?"pass":"pending"};
 const prepRows=()=>ROWS.filter(r=>r.Status==="Hired"&&(!S.branch||r.branch===S.branch)&&(!S.pos||r.position===S.pos||r._eposition===S.pos)&&(!S.hr||(S.hr==="none"?!r._hr:r._hr===S.hr)));
 const PBADGE={pass:["ok","PASS"],fail:["n","FAILED"],pending:["hl","PENDING"]};
+function openDocs(r){
+ const k=rKey(r),d=Object.assign({},docsOf(r));
+ const old=$("#docsOv"); if(old) old.remove();
+ const ov=document.createElement('div'); ov.id='docsOv';
+ ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto';
+ const total=PREP_DOCS.length;
+ const done=()=>PREP_DOCS.filter(x=>d[x.id]).length;
+ const render=()=>{
+  const n=done(),miss=PREP_DOCS.filter(x=>!d[x.id]).map(x=>x.name);
+  ov.innerHTML=`<div style="background:#fff;max-width:860px;width:100%;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;direction:rtl">
+   <div style="padding:18px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+    <div><div style="font-weight:900;font-size:18px;color:#1a1a1a">📄 ${T('مسوغات التعيين','Hiring documents')}</div><div style="color:#777;font-size:12px;margin-top:4px">${esc(r.name||'')} — ${esc(r.branch||'')} — ${esc(dv(r,'position')||'')}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="docsPrint">🖨 ${T('طباعة / تقرير','Print / Report')}</button><button class="btn" id="docsSave">حفظ</button><button class="btn ghost" id="docsClose">إغلاق</button></div>
+   </div>
+   <div style="padding:20px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+     <span class="st ${n===total?'ok':'n'}" id="docsBadge">${n===total?T('مكتمل','Complete'):T('ناقص','Missing')+' ('+(total-n)+')'}</span>
+     <span class="hint">${T('تم استلام','Received')}: <b id="docsCount">${n}</b> / ${total}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px" id="docsGrid">
+     ${PREP_DOCS.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid ${d[x.id]?'#b7dfc8':'#eee'};background:${d[x.id]?'#f3fbf6':'#fff'};border-radius:10px;cursor:pointer;font-weight:700">
+      <input type="checkbox" data-doc="${x.id}" ${d[x.id]?'checked':''} style="width:18px;height:18px"> <span>${esc(x.name)}</span>
+     </label>`).join('')}
+    </div>
+    <div style="margin-top:18px;padding:14px;border-radius:12px;background:#fff8e6;border:1px solid #f2dfae;color:#7a4b00;font-size:13px;line-height:1.9">
+     <b>⚠️ ${T('إقرار المسوغات الناقصة','Missing documents pledge')}:</b>
+     <div style="margin-top:6px">أقر أنا الموظف المذكور أعلاه بأنه في حالة عدم تسليم المسوغات الناقصة خلال 15 يوم، سيتم إيقاف الراتب.</div>
+     <div id="docsMissing" style="margin-top:8px;color:#b42318;font-weight:800">${miss.length?T('المتبقي: ','Missing: ')+esc(miss.join('، ')):T('لا يوجد مستندات ناقصة.','No missing documents.')}</div>
+    </div>
+   </div>
+  </div>`;
+  ov.querySelector('#docsClose').onclick=()=>ov.remove();
+  ov.onclick=e=>{if(e.target===ov) ov.remove();};
+  ov.querySelectorAll('[data-doc]').forEach(ch=>ch.onchange=()=>{d[ch.dataset.doc]=ch.checked; render();});
+  ov.querySelector('#docsSave').onclick=()=>saveDocs(r,d,ov);
+  ov.querySelector('#docsPrint').onclick=()=>printDocsReport(r,d);
+ };
+ render();
+ document.body.appendChild(ov);
+}
+async function saveDocs(r,d,ov){
+ const k=rKey(r),p=PREP[k]=PREP[k]||{}; p.docs=Object.assign({},d); r.PrepDocs=JSON.stringify(p.docs); savePrep();
+ if(DEMO){ draw(); if(ov) ov.remove(); return; }
+ try{ await api(Object.assign({action:'prep',prepHire:hireDate(r),prepEnd:endDate(r),prepOut:isOut(r),prepCode:empCode(r),prepDocs:JSON.stringify(p.docs)},idOf(r))); draw(); if(ov) ov.remove(); }
+ catch(e){ alert(T('حصل خطأ في الحفظ.','Save failed.')); }
+}
+function printDocsReport(r,d){
+ const total=PREP_DOCS.length, got=PREP_DOCS.filter(x=>d[x.id]), miss=PREP_DOCS.filter(x=>!d[x.id]);
+ const date=new Date().toLocaleDateString('ar-EG');
+ const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسوغات تعيين - ${esc(r.name||'')}</title>
+ <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+ <style>
+  body{font-family:Cairo,Arial,sans-serif;margin:0;background:#fff;color:#1a1a1a}
+  .page{max-width:900px;margin:0 auto;padding:28px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #d71920;padding-bottom:14px;margin-bottom:18px}
+  .brand{font-weight:900;font-size:28px;color:#d71920;line-height:1}
+  .sub{color:#666;font-size:12px;margin-top:6px;font-weight:700}
+  .title{font-size:20px;font-weight:900;margin:0}
+  .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+  .box{border:1px solid #eee;border-radius:10px;padding:10px 12px;background:#fafafa}
+  .k{color:#777;font-size:12px;font-weight:700}.v{font-size:14px;font-weight:800;margin-top:4px}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{border:1px solid #e5e5e5;padding:10px;text-align:right;font-size:13px}
+  th{background:#f7f7f7;font-weight:900}
+  .ok{color:#1f7a3f;font-weight:900}.no{color:#c62828;font-weight:900}
+  .pledge{margin-top:18px;border:1px solid #f2dfae;background:#fffaf0;border-radius:12px;padding:14px;line-height:1.9}
+  .pledge b{color:#7a4b00}
+  .sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:40px}
+  .line{border-top:1px solid #999;margin-top:50px;padding-top:8px;color:#555;font-size:13px;font-weight:700;text-align:center}
+  @media print{.noprint{display:none}.page{padding:10mm}}
+ </style></head><body><div class="page">
+  <div class="head"><div><div class="brand">MEN'S CLUB</div><div class="sub">HR & Recruitment</div></div><div style="text-align:left"><div class="title">إيصال استلام مسوغات تعيين</div><div class="sub">Onboarding Checklist — ${esc(date)}</div></div></div>
+  <div class="meta">
+   <div class="box"><div class="k">اسم الموظف</div><div class="v">${esc(r.name||'')}</div></div>
+   <div class="box"><div class="k">كود الموظف</div><div class="v">${esc(empCode(r)||'—')}</div></div>
+   <div class="box"><div class="k">الفرع</div><div class="v">${esc(r.branch||'')}</div></div>
+   <div class="box"><div class="k">الوظيفة</div><div class="v">${esc(dv(r,'position')||'')}</div></div>
+   <div class="box"><div class="k">تاريخ التعيين</div><div class="v">${esc(hireDate(r)||'—')}</div></div>
+   <div class="box"><div class="k">حالة المسوغات</div><div class="v">${miss.length?'<span class="no">ناقص ('+miss.length+')</span>':'<span class="ok">مكتمل</span>'}</div></div>
+  </div>
+  <table><thead><tr><th style="width:60px">#</th><th>المستند</th><th style="width:140px">الحالة</th></tr></thead><tbody>
+   ${PREP_DOCS.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${d[x.id]?'<span class="ok">تم الاستلام</span>':'<span class="no">ناقص</span>'}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="pledge"><b>⚠️ إقرار استكمال المسوغات:</b><br>أقر أنا الموظف المذكور أعلاه بأنه في حالة عدم تسليم المسوغات الناقصة خلال 15 يوم، سيتم إيقاف الراتب.
+   <div style="margin-top:8px;font-weight:800;color:#b42318">${miss.length?'المستندات الناقصة: '+esc(miss.map(x=>x.name).join('، ')):'لا يوجد مستندات ناقصة.'}</div>
+  </div>
+  <div class="sign"><div><div class="line">توقيع الموظف</div></div><div><div class="line">توقيع مسؤول الموارد البشرية</div></div></div>
+  <div class="noprint" style="margin-top:18px;text-align:center"><button onclick="window.print()" style="padding:10px 18px;border:0;border-radius:10px;background:#d71920;color:#fff;font-weight:800;cursor:pointer;font-family:Cairo">طباعة</button></div>
+ </div></body></html>`;
+ const w=window.open('','_blank'); if(!w){alert('اسمح بالنوافذ المنبثقة للطباعة'); return;} w.document.write(html); w.document.close();
+}
 function drawPrep(){
  const rows=prepRows().slice().sort((a,b)=>{const o={fail:0,pending:1,pass:2};return (o[prepStat(a)]-o[prepStat(b)])||((prepDays(b)??-1)-(prepDays(a)??-1))});
  const n=rows.length,ps=rows.filter(r=>prepStat(r)==="pass").length,fs=rows.filter(r=>prepStat(r)==="fail").length,pd=n-ps-fs;
  const pct=n?Math.round(ps/n*100):0,pv=n?ps/n*100:0,fv=n?fs/n*100:0,pp=n?pd/n*100:0;
+ const dc=rows.filter(r=>docsStat(r).n===PREP_DOCS.length).length, dm=rows.filter(r=>{const s=docsStat(r); return s.n<PREP_DOCS.length && (docsTouched(r)||s.n>0)}).length, dn=n-dc-dm;
  $("#prep").innerHTML=`
  <div class="g4">
   <div class="card k"><span>${T("إجمالي التعيينات","Total hires")}</span><b>${n}</b><small>${T("من المراحل — تم التعيين","from the pipeline — Hired")}</small></div>
@@ -875,19 +982,21 @@ function drawPrep(){
   <div class="card k hot"><span>FAILED</span><b>${fs}</b><small>${T("انتهاء عقد / Out of contract","contract ended / out of contract")}</small></div>
   <div class="card k"><span>${T("قيد الفترة","Pending")}</span><b>${pd}</b><small>${T("لسه في أول 90 يوم","still within the first 90 days")}</small></div>
   <div class="card k go"><span>${T("نسبة الـ PASS","Pass rate")}</span><b>${pct}%</b><small>${T("PASS ÷ إجمالي التعيينات","PASS ÷ total hires")}</small></div>
+  <div class="card k ${dm?'hot':'go'}"><span>${T("حالة الأوراق","Documents status")}</span><b>${dc}/${n}</b><small>${T("مكتمل","Complete")} ${dc} · ${T("ناقص","Missing")} ${dm} · ${T("لم يبدأ","Not started")} ${dn}</small></div>
  </div>
  <div class="card pad" style="margin-bottom:14px"><h3 class="t">${T("توزيع الحالة","Status breakdown")}</h3>
   <div class="pdbar"><u style="width:${pv}%;background:var(--grn)"></u><u style="width:${fv}%;background:var(--red)"></u><u style="width:${pp}%;background:#e0b100"></u></div>
   <div class="pdg"><span>🟢 PASS <b>${ps}</b> (${Math.round(pv)}%)</span><span>🔴 FAILED <b>${fs}</b> (${Math.round(fv)}%)</span><span>🟡 PENDING <b>${pd}</b> (${Math.round(pp)}%)</span></div>
  </div>
  <div class="card scroll"><table>
-  <tr><th>${T("الاسم","Name")}</th><th>${T("كود الموظف","Employee code")}</th><th>${T("الفرع","Branch")}</th><th>${T("الوظيفة","Position")}</th><th>HR</th><th>${T("تاريخ التعيين","Hire date")}</th><th>${T("انتهاء العقد","Contract end")}</th><th>${T("أيام","Days")}</th><th>Out of contract</th><th>${T("الحالة","Status")}</th></tr>
-  ${rows.map(r=>{const st=prepStat(r),d=prepDays(r),h=hrById(r._hr),b=PBADGE[st],k=esc(rKey(r));
-   return `<tr><td><b>${esc(r.name)}</b></td><td><input class="pi" data-r="${k}" data-k="code" value="${esc(empCode(r))}" placeholder="${T("كود…","Code…")}" style="width:110px"></td><td>${esc(r.branch)}</td><td>${esc(dv(r,"position"))}</td><td style="font-weight:800;color:${hrColor(r._hr)}">${h?esc(h.name):"—"}</td><td><input type="date" class="pi" data-r="${k}" data-k="hire" value="${esc(hireDate(r))}"></td><td><input type="date" class="pi" data-r="${k}" data-k="end" value="${esc(endDate(r))}"></td><td style="white-space:nowrap"><b>${d==null?"—":d+" / 90"}</b>${d==null?"":`<br><small style="font-weight:800;color:${90-d<=0?"var(--grn)":"#8a5a00"}">${90-d<=0?T("انتهت الفترة ✅","Period completed ✅"):T("فاضل ","Left ")+(90-d)+T(" يوم"," days")}</small>`}</td><td style="text-align:center"><input type="checkbox" class="pc" data-r="${k}"${isOut(r)?" checked":""}></td><td><span class="st ${b[0]}">${b[1]}</span></td></tr>`}).join("")||`<tr><td colspan="10" style="text-align:center;color:var(--mu);padding:30px">${T("لا توجد تعيينات في الفلتر ده.","No hires match this filter.")}</td></tr>`}
+  <tr><th>${T("الاسم","Name")}</th><th>${T("كود الموظف","Employee code")}</th><th>${T("الفرع","Branch")}</th><th>${T("الوظيفة","Position")}</th><th>HR</th><th>${T("تاريخ التعيين","Hire date")}</th><th>${T("انتهاء العقد","Contract end")}</th><th>${T("أيام","Days")}</th><th>Out of contract</th><th>${T("حالة الأوراق","Documents")}</th><th>${T("الحالة","Status")}</th></tr>
+  ${rows.map(r=>{const st=prepStat(r),d=prepDays(r),h=hrById(r._hr),b=PBADGE[st],k=esc(rKey(r)),ds=docsStat(r);
+   return `<tr><td><b>${esc(r.name)}</b></td><td><input class="pi" data-r="${k}" data-k="code" value="${esc(empCode(r))}" placeholder="${T("كود…","Code…")}" style="width:110px"></td><td>${esc(r.branch)}</td><td>${esc(dv(r,"position"))}</td><td style="font-weight:800;color:${hrColor(r._hr)}">${h?esc(h.name):"—"}</td><td><input type="date" class="pi" data-r="${k}" data-k="hire" value="${esc(hireDate(r))}"></td><td><input type="date" class="pi" data-r="${k}" data-k="end" value="${esc(endDate(r))}"></td><td style="white-space:nowrap"><b>${d==null?"—":d+" / 90"}</b>${d==null?"":`<br><small style="font-weight:800;color:${90-d<=0?"var(--grn)":"#8a5a00"}">${90-d<=0?T("انتهت الفترة ✅","Period completed ✅"):T("فاضل ","Left ")+(90-d)+T(" يوم"," days")}</small>`}</td><td style="text-align:center"><input type="checkbox" class="pc" data-r="${k}"${isOut(r)?" checked":""}></td><td><button class="st ${ds.cls} docbtn" data-rk="${k}" style="cursor:pointer;border:none">${ds.txt}</button></td><td><span class="st ${b[0]}">${b[1]}</span></td></tr>`}).join("")||`<tr><td colspan="11" style="text-align:center;color:var(--mu);padding:30px">${T("لا توجد تعيينات في الفلتر ده.","No hires match this filter.")}</td></tr>`}
  </table></div>`;
  const sync=r=>{if(!DEMO&&r)api(Object.assign({action:"prep",prepHire:hireDate(r),prepEnd:endDate(r),prepOut:isOut(r),prepCode:empCode(r)},idOf(r))).catch(()=>{})};
  $$("#prep .pi").forEach(inp=>inp.onchange=()=>{const k=inp.dataset.r,p=PREP[k]=PREP[k]||{};p[inp.dataset.k]=inp.value;savePrep();sync(ROWS.find(x=>rKey(x)===k));draw()});
  $$("#prep .pc").forEach(cb=>cb.onchange=()=>{const k=cb.dataset.r,p=PREP[k]=PREP[k]||{};p.out=cb.checked;savePrep();sync(ROWS.find(x=>rKey(x)===k));draw()});
+ $$("#prep .docbtn").forEach(btn=>btn.onclick=()=>{const r=ROWS.find(x=>rKey(x)===btn.dataset.rk); if(r) openDocs(r);});
 }
 /* ---------- الإعدادات: إدارة الفروع ---------- */
 function syncBR(){if(!DEMO)api({action:"branches",branches:BRM}).catch(()=>{})}

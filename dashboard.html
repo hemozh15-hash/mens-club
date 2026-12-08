@@ -33,7 +33,7 @@
 input,select,textarea{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px}.pad{padding:16px}
 .card h3.t{margin:0 0 12px;font-size:15px;color:var(--red)}
-table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--ink);color:#fff;text-align:right;padding:11px 14px;font-weight:600;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--ink);color:#fff;text-align:right;padding:11px 14px;font-weight:600;font-size:13px;position:sticky;top:0;z-index:4}
 td{padding:11px 14px;border-bottom:1px solid #eee}tr.row{cursor:pointer}tr.row:hover{background:#fdf2f2}.scroll{overflow-x:auto}
 .cols{display:flex;gap:12px;align-items:flex-start;overflow-x:auto}.col{flex:1;min-width:210px;background:#f1f1f1;border-radius:14px;padding:12px}
 .col h4{margin:0 0 10px;display:flex;justify-content:space-between}.pc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:13px}
@@ -273,7 +273,7 @@ th .mix,.thmix .mix{align-items:center;text-align:center}
 .side .tabstrip{display:grid;gap:6px;padding:0;margin:0;border:0;background:transparent}
 .sfoot{margin-top:auto;border-top:1px solid #2b2e33;padding:14px 8px;color:#9a9ea5;font-size:12px;line-height:1.9}
 .mainwrap{min-width:0;display:flex;flex-direction:column;background:var(--bg)}
-.topbar{min-height:74px;background:#fff;border-bottom:3px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:16px;position:sticky;top:0;z-index:6;flex-wrap:wrap}
+.topbar{min-height:74px;background:#fff;border-bottom:3px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:16px;position:static;top:auto;z-index:6;flex-wrap:wrap}
 .topbar .crumb{font-size:12px;color:var(--mu);font-weight:700}
 .topbar .ptitle{display:block;font-size:24px;color:var(--ink);margin-top:2px;font-weight:800}
 .topbar .topact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}

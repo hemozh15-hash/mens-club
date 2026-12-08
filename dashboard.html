@@ -865,7 +865,7 @@ const PREP_DOCS=[
  {id:'birth',name:'أصل شهادة الميلاد'},
  {id:'criminal',name:'أصل الفيش الجنائي'},
  {id:'degree',name:'أصل المؤهل الدراسي'},
- {id:'military',name:'أصل موقف التجنيد'},
+ {id:'military',name:'موقف التجنيد'},
  {id:'insurance',name:'برينت تأميني'},
  {id:'workoffice',name:'كعب عمل'},
  {id:'idcopy',name:'صورة البطاقة الشخصية'},
@@ -873,8 +873,27 @@ const PREP_DOCS=[
 ];
 const docsOf=r=>{const p=PREP[rKey(r)]||{}; if("docs" in p) return (p.docs&&typeof p.docs==='object')?p.docs:{}; try{const j=JSON.parse(r.PrepDocs||"{}"); return j&&typeof j==='object'?j:{}}catch(e){return {}}};
 const docsTouched=r=>{const p=PREP[rKey(r)]||{}; if("docs" in p) return true; const s=String(r.PrepDocs||"").trim(); return !!(s && s!=='{}');};
-const docsCount=r=>{const d=docsOf(r); return PREP_DOCS.filter(x=>!!d[x.id]).length};
-const docsStat=r=>{const n=docsCount(r),total=PREP_DOCS.length; if(!docsTouched(r) && n===0) return {n,total,cls:'hl',txt:T('لم يبدأ','Not started')}; if(n===total) return {n,total,cls:'ok',txt:T('مكتمل','Complete')}; return {n,total,cls:'n',txt:T('ناقص','Missing')+' ('+(total-n)+')'}};
+const milState=d=>{const v=d.military; if(v==='student') return 'student'; if(v==='graduate_done'||v===true) return 'graduate_done'; if(v==='graduate') return 'graduate'; return '';};
+const docDone=(d,id)=>{ if(id==='military'){const m=milState(d); return m==='student'||m==='graduate_done';} return !!d[id]; };
+const docLabel=(d,x)=>{
+ if(x.id!=='military') return x.name;
+ const m=milState(d);
+ if(m==='student') return 'موقف التجنيد: طالب غير مطالب بأصل شهادة التجنيد';
+ if(m==='graduate_done') return 'موقف التجنيد: خريج (تم استلام أصل شهادة التجنيد)';
+ if(m==='graduate') return 'موقف التجنيد: خريج (مطلوب أصل شهادة التجنيد)';
+ return 'موقف التجنيد (اختر طالب / خريج)';
+};
+const docMissingName=(d,x)=>{
+ if(x.id==='military'){
+  const m=milState(d);
+  if(m==='student'||m==='graduate_done') return null;
+  if(m==='graduate') return 'أصل شهادة التجنيد (خريج)';
+  return 'موقف التجنيد (لم يحدد)';
+ }
+ return docDone(d,x.id)?null:x.name;
+};
+const docsCount=r=>{const d=docsOf(r); return PREP_DOCS.filter(x=>docDone(d,x.id)).length};
+const docsStat=r=>{const n=docsCount(r),total=PREP_DOCS.length; if(!docsTouched(r) && n===0) return {n,total,cls:'hl',txt:T('لم يبدأ','Not started')}; if(n===total) return {n,total,cls:'ok',txt:T('مكتمل','Complete')}; return {n,total,cls:'n',txt:T('ناقص','Missing')+' ('+(total-n)+')'};};
 const prepDays=r=>{const h=hireDate(r);if(!h)return null;const d=Math.floor((Date.now()-new Date(h).getTime())/864e5);return isNaN(d)?null:d};
 const prepStat=r=>{if(isOut(r)||endDate(r))return "fail";const d=prepDays(r);if(d==null)return "pending";return d>=90?"pass":"pending"};
 const prepRows=()=>ROWS.filter(r=>r.Status==="Hired"&&(!S.branch||r.branch===S.branch)&&(!S.pos||r.position===S.pos||r._eposition===S.pos)&&(!S.hr||(S.hr==="none"?!r._hr:r._hr===S.hr)));
@@ -887,7 +906,7 @@ function openDocs(r){
  const total=PREP_DOCS.length;
  const done=()=>PREP_DOCS.filter(x=>d[x.id]).length;
  const render=()=>{
-  const n=done(),miss=PREP_DOCS.filter(x=>!d[x.id]).map(x=>x.name);
+  const n=done(),miss=PREP_DOCS.filter(x=>!docDone(d,x.id)).map(x=>docMissingName(d,x)||x.name);
   ov.innerHTML=`<div style="background:#fff;max-width:860px;width:100%;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;direction:rtl">
    <div style="padding:18px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
     <div><div style="font-weight:900;font-size:18px;color:#1a1a1a">📄 ${T('مسوغات التعيين','Hiring documents')}</div><div style="color:#777;font-size:12px;margin-top:4px">${esc(r.name||'')} — ${esc(r.branch||'')} — ${esc(dv(r,'position')||'')}</div></div>
@@ -899,9 +918,22 @@ function openDocs(r){
      <span class="hint">${T('تم استلام','Received')}: <b id="docsCount">${n}</b> / ${total}</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px" id="docsGrid">
-     ${PREP_DOCS.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid ${d[x.id]?'#b7dfc8':'#eee'};background:${d[x.id]?'#f3fbf6':'#fff'};border-radius:10px;cursor:pointer;font-weight:700">
+     ${PREP_DOCS.map(x=>{
+      if(x.id==='military'){
+       const m=milState(d);
+       return `<div style="padding:12px 14px;border:1px solid ${(m==='student'||m==='graduate_done')?'#b7dfc8':(m==='graduate'?'#f1c7c7':'#eee')};background:${(m==='student'||m==='graduate_done')?'#f3fbf6':(m==='graduate'?'#fff8f8':'#fff')};border-radius:10px">
+        <div style="font-weight:800;margin-bottom:8px">موقف التجنيد</div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px">
+         <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="mil_${k}" data-mil="student" ${m==='student'?'checked':''}> طالب</label>
+         <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="mil_${k}" data-mil="graduate" ${m==='graduate'||m==='graduate_done'?'checked':''}> خريج</label>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#666">${m==='student'?'طالب غير مطالب بأصل شهادة التجنيد':m==='graduate_done'?'خريج — تم استلام أصل شهادة التجنيد':m==='graduate'?'خريج — مطلوب أصل شهادة التجنيد':''}</div>
+        ${(m==='graduate'||m==='graduate_done')?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;cursor:pointer"><input type="checkbox" data-doc="military" ${m==='graduate_done'?'checked':''}> تم استلام أصل شهادة التجنيد</label>`:''}
+       </div>`;
+      }
+      return `<label style="display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid ${d[x.id]?'#b7dfc8':'#eee'};background:${d[x.id]?'#f3fbf6':'#fff'};border-radius:10px;cursor:pointer;font-weight:700">
       <input type="checkbox" data-doc="${x.id}" ${d[x.id]?'checked':''} style="width:18px;height:18px"> <span>${esc(x.name)}</span>
-     </label>`).join('')}
+     </label>`;}).join('')}
     </div>
     <div style="margin-top:18px;padding:14px;border-radius:12px;background:#fff8e6;border:1px solid #f2dfae;color:#7a4b00;font-size:13px;line-height:1.9">
      <b>⚠️ ${T('إقرار المسوغات الناقصة','Missing documents pledge')}:</b>
@@ -912,7 +944,16 @@ function openDocs(r){
   </div>`;
   ov.querySelector('#docsClose').onclick=()=>ov.remove();
   ov.onclick=e=>{if(e.target===ov) ov.remove();};
-  ov.querySelectorAll('[data-doc]').forEach(ch=>ch.onchange=()=>{d[ch.dataset.doc]=ch.checked; render();});
+  ov.querySelectorAll('[data-doc]').forEach(ch=>ch.onchange=()=>{
+   if(ch.dataset.doc==='military'){ d.military = ch.checked ? 'graduate_done' : 'graduate'; }
+   else { d[ch.dataset.doc]=ch.checked; }
+   render();
+  });
+  ov.querySelectorAll('[data-mil]').forEach(r=>r.onchange=()=>{
+   if(r.dataset.mil==='student'){ d.military='student'; }
+   else { d.military = (milState(d)==='graduate_done') ? 'graduate_done' : 'graduate'; }
+   render();
+  });
   ov.querySelector('#docsSave').onclick=()=>saveDocs(r,d,ov);
   ov.querySelector('#docsPrint').onclick=()=>printDocsReport(r,d);
  };
@@ -926,7 +967,7 @@ async function saveDocs(r,d,ov){
  catch(e){ alert(T('حصل خطأ في الحفظ.','Save failed.')); }
 }
 function printDocsReport(r,d){
- const total=PREP_DOCS.length, got=PREP_DOCS.filter(x=>d[x.id]), miss=PREP_DOCS.filter(x=>!d[x.id]);
+ const total=PREP_DOCS.length, miss=PREP_DOCS.filter(x=>!docDone(d,x.id));
  const now=new Date();
  const date=now.toLocaleDateString('ar-EG');
  const end=new Date(now); end.setDate(end.getDate()+15);
@@ -934,13 +975,13 @@ function printDocsReport(r,d){
  const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسوغات تعيين - ${esc(r.name||'')}</title>
  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
  <style>
-  @page{size:A4;margin:10mm}
+  @page{size:A4;margin:12mm 10mm 10mm 10mm}
   body{font-family:Cairo,Arial,sans-serif;margin:0;background:#fff;color:#1a1a1a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .page{max-width:900px;margin:0 auto;padding:20px}
-  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #d71920;padding-bottom:12px;margin-bottom:14px}
-  .brand{font-weight:900;font-size:28px;color:#d71920;line-height:1.1}
+  .page{max-width:900px;margin:0 auto;padding:18px 18px 10px 18px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #d71920;padding:4px 0 12px 0;margin-bottom:14px}
+  .brand{font-weight:900;font-size:28px;color:#d71920;line-height:1.2;padding-top:2px}
   .sub{color:#666;font-size:12px;margin-top:6px;font-weight:700}
-  .title{font-size:20px;font-weight:900;margin:0;line-height:1.5;padding-top:4px}
+  .title{font-size:20px;font-weight:900;margin:0;line-height:1.7;padding-top:6px}
   .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
   .box{border:1px solid #eee;border-radius:10px;padding:8px 12px;background:#fafafa}
   .k{color:#777;font-size:12px;font-weight:700}.v{font-size:14px;font-weight:800;margin-top:3px}
@@ -964,13 +1005,13 @@ function printDocsReport(r,d){
    <div class="box"><div class="k">حالة المسوغات</div><div class="v">${miss.length?'<span class="no">ناقص ('+miss.length+')</span>':'<span class="ok">مكتمل</span>'}</div></div>
   </div>
   <table><thead><tr><th style="width:50px">#</th><th>المستند</th><th style="width:140px">الحالة</th></tr></thead><tbody>
-   ${PREP_DOCS.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${d[x.id]?'<span class="ok">تم الاستلام</span>':'<span class="no">ناقص</span>'}</td></tr>`).join('')}
+   ${PREP_DOCS.map((x,i)=>{ const m=milState(d); let status=''; if(x.id==='military'){ if(m==='student') status='<span class="ok">طالب غير مطالب بأصل شهادة التجنيد</span>'; else if(m==='graduate_done') status='<span class="ok">تم الاستلام (خريج)</span>'; else if(m==='graduate') status='<span class="no">خريج — مطلوب أصل شهادة التجنيد</span>'; else status='<span class="no">لم يحدد</span>'; } else { status = d[x.id]?'<span class="ok">تم الاستلام</span>':'<span class="no">ناقص</span>'; } return `<tr><td>${i+1}</td><td>${esc(x.id==='military'?'موقف التجنيد':x.name)}</td><td>${status}</td></tr>`; }).join('')}
   </tbody></table>
   <div class="pledge"><b>⚠️ إقرار استكمال المسوغات:</b><br>
    أقر أنا: ${esc(r.name||'...........................................................')}<br>
    أنا من تاريخ اليوم <b>${esc(date)}</b> ولمدة 15 يوم ينتهي في تاريخ <b>${esc(endDateStr)}</b><br>
    سأقوم بتسليم باقي مسوغات التعيين الخاصة بي لقسم الموارد البشرية، وإذا تخلفت عن ذلك خلال المدة يتم خصم 3 أيام من مرتبي وإيقافي عن العمل حتى استكمال الأوراق.
-   <div style="margin-top:8px;font-weight:800;color:#b42318">${miss.length?'المستندات الناقصة: '+esc(miss.map(x=>x.name).join('، ')):'لا يوجد مستندات ناقصة.'}</div>
+   <div style="margin-top:8px;font-weight:800;color:#b42318">${miss.length?'المستندات الناقصة: '+esc(miss.map(x=>docMissingName(d,x)||x.name).join('، ')):'لا يوجد مستندات ناقصة.'}</div>
   </div>
   <div class="sign"><div><div class="line">توقيع الموظف</div></div><div><div class="line">توقيع مسؤول الموارد البشرية</div></div></div>
   <div class="noprint" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:10px 18px;border:0;border-radius:10px;background:#d71920;color:#fff;font-weight:800;cursor:pointer;font-family:Cairo">طباعة</button></div>

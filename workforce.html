@@ -494,7 +494,7 @@ function bind(){const $$=(s,f)=>document.querySelectorAll(s).forEach(f);const on
   if(v==='open'&&s.st==='occupied'){el.value=s.st;const a=slotAs(s.id);if(!a){alert('مفيش موظف على الشاغر ده');return}modal('استقالة الموظف',F('d','تاريخ الاستقالة',today(),'date')+F('r','السبب'),0,g=>resign(a.emp,g('d'),g('r')));return}
   try{setStatus(s.id,v);save();draw()}catch(e){alert(e.message);draw()}});
  $$('[data-hs]',b=>b.onclick=()=>{const s=by(D.slots,+b.dataset.hs);addEmp(s)});
- $('[data-pf]',el=>el.onclick=ev=>{ev.stopPropagation();prof=+el.dataset.pf;ptab='info';draw();window.scrollTo({top:0,behavior:'auto'});});
+ $$('[data-pf]',el=>el.onclick=ev=>{ev.stopPropagation();prof=+el.dataset.pf;ptab='info';draw();window.scrollTo({top:0,behavior:'auto'});});
  $$('[data-pb]',b=>b.onclick=()=>{prof=0;ptab='info';draw()});
  $$('[data-pt]',b=>b.onclick=()=>{ptab=b.dataset.pt;draw()});
  $$('[data-pr]',b=>b.onclick=()=>{const a=empAs(+b.dataset.pr);if(!a)return;modal('ترقية الموظف',S('t','الوظيفة الجديدة',tOpts(a.t))+F('d','تاريخ السريان',today(),'date')+F('r','السبب'),0,g=>{const t=+g('t');if(!t)fail('اختر الوظيفة');if(t===a.t)fail('نفس الوظيفة');transfer(+b.dataset.pr,a.b,t,g('d'),g('r')||'ترقية')})});

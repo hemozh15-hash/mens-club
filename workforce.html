@@ -287,7 +287,8 @@ function gsMount(){const host=$('#topsearch')||$('#nav');if(!host)return;
   document.addEventListener('mousedown',e=>{if(gsEl&&!gsEl.contains(e.target))gsClose()});
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'){e.preventDefault();const x=gsEl.querySelector('#gq');if(x){x.focus();x.select()}}});
  }
- if(gsEl.parentNode!==nav)nav.appendChild(gsEl)}
+ if(gsEl.parentNode!==host) host.appendChild(gsEl);
+}
 const badge=s=>`<span class="b ${s}">${ST[s]||(s==='active'?'نشط':'مستقيل')}</span>`;
 const scopeBranches=()=>D.branches.filter(b=>b.active&&(!scope||b.area===scope));
 const allBranchOpts=sel=>D.branches.filter(b=>b.active).map(b=>`<option value="${b.id}" ${sel==b.id?'selected':''}>${esc(b.name)}</option>`).join('');

@@ -181,7 +181,7 @@ async function call(action,payload){
 }
 let saveChain=Promise.resolve();
 function save(){saveChain=saveChain.then(async()=>{const r=await call('wfsave',{state:D});if(!r.ok)throw new Error(r.err||'تعذر الحفظ')});saveChain.catch(()=>{});return saveChain}
-async function boot(){connBadge();const r=await call('wfload');D=(r.ok&&r.state)?r.state:seed();(D.slots||[]).forEach(s=>{if(s.st!=='occupied'&&s.st!=='open'&&s.st!=='on_hold')s.st='open'});D.ev=D.ev||[];try{const b=await call('branchesdataload');if(b.ok&&b.rows)BD=b.rows}catch(e){}draw()}
+async function boot(){connBadge();const r=await call('wfload');D=(r.ok&&r.state)?r.state:seed();(D.slots||[]).forEach(s=>{if(s.st!=='occupied'&&s.st!=='open'&&s.st!=='on_hold')s.st='open'});D.ev=D.ev||[];draw();try{const b=await call('branchesdataload');if(b.ok&&b.rows){BD=b.rows;if(prof)draw()}}catch(e){}}
 const id=()=>D.seq++;const today=()=>new Date().toISOString().slice(0,10);
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 function age(d){if(!d)return'';const b=new Date(d);if(isNaN(b))return'';const n=new Date();let y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())m--;if(m<0){y--;m+=12}if(y<0)return'';return y+' سنة'+(m>0?' و '+m+' شهر':'')}

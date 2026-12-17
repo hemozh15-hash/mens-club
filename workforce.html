@@ -170,7 +170,7 @@ table td,table th{white-space:nowrap!important}
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyLRoqo4FuOKSEjKQAXsSgI8EoGipQDdgKPhRvuNmr9_dON1cSKQi76x9d_raRs9vV7bw/exec';const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST={occupied:'نشط',open:'استقالة',on_hold:'هولد'};
 let D;function seed(){return{seq:6,areas:[1,2,3,4,5].map(i=>({id:i,name:'المنطقة '+i,manager:''})),branches:[],titles:[{id:1,name:'Sales Representative',t:15},{id:2,name:'Sales Supervisor',t:15},{id:3,name:'Assist Store Manager',t:30},{id:4,name:'Store Manager',t:30}],plan:{},slots:[],emps:[],as:[],cy:[],ev:[]}}
-let NET={ok:false,msg:''};
+let NET={ok:false,msg:''},BD=[];
 function connBadge(){const el=$('#wfconn');if(!el)return;el.textContent=NET.ok?'🟢 متصل بالسيرفر':NET.msg?('🔴 '+NET.msg):'⏳ بنفحص الاتصال...';el.className='wfconn '+(NET.ok?'on':(NET.msg?'off':''))}
 async function call(action,payload){
  try{
@@ -181,7 +181,7 @@ async function call(action,payload){
 }
 let saveChain=Promise.resolve();
 function save(){saveChain=saveChain.then(async()=>{const r=await call('wfsave',{state:D});if(!r.ok)throw new Error(r.err||'تعذر الحفظ')});saveChain.catch(()=>{});return saveChain}
-async function boot(){connBadge();const r=await call('wfload');D=(r.ok&&r.state)?r.state:seed();(D.slots||[]).forEach(s=>{if(s.st!=='occupied'&&s.st!=='open'&&s.st!=='on_hold')s.st='open'});D.ev=D.ev||[];draw()}
+async function boot(){connBadge();const r=await call('wfload');D=(r.ok&&r.state)?r.state:seed();(D.slots||[]).forEach(s=>{if(s.st!=='occupied'&&s.st!=='open'&&s.st!=='on_hold')s.st='open'});D.ev=D.ev||[];try{const b=await call('branchesdataload');if(b.ok&&b.rows)BD=b.rows}catch(e){}draw()}
 const id=()=>D.seq++;const today=()=>new Date().toISOString().slice(0,10);
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 function age(d){if(!d)return'';const b=new Date(d);if(isNaN(b))return'';const n=new Date();let y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())m--;if(m<0){y--;m+=12}if(y<0)return'';return y+' سنة'+(m>0?' و '+m+' شهر':'')}
@@ -221,6 +221,7 @@ function setStatus(slot,st){const s=by(D.slots,slot);if(s.st==='occupied')fail('
  if(s.st==='on_hold'&&c.holdSince){c.hold+=days(c.holdSince,today());c.holdSince=null}if(st==='on_hold'&&s.st!=='on_hold'){c.before=s.st;c.holdSince=today()}s.st=st}
 // ---- queries
 function areaOf(b){return by(D.areas,by(D.branches,b).area)}
+function bdOf(b){const n=String((by(D.branches,b)||{}).name||'').trim().toLowerCase();if(!n||!BD.length)return null;return BD.find(r=>String(r.en||'').trim().toLowerCase()===n)||BD.find(r=>String(r.branch||'').trim().toLowerCase()===n)||null}
 function cnt(f){const sl=D.slots.filter(s=>!s.gone&&f(s));const act=sl.filter(s=>s.st==='occupied').length,hold=sl.filter(s=>s.st==='on_hold').length;return{req:sl.length?sl.length:0,act,hold,open:sl.filter(s=>s.st!=='occupied'&&s.st!=='on_hold').length}}
 function stats(areaId){const bs=D.branches.filter(b=>b.active&&(!areaId||b.area===areaId)).map(b=>b.id);const sl=D.slots.filter(s=>!s.gone&&bs.includes(s.b));
  const req=Object.entries(D.plan).filter(([k])=>bs.includes(+k.split('|')[0])).reduce((a,[,n])=>a+n,0);const act=sl.filter(s=>s.st==='occupied').length;
@@ -364,8 +365,10 @@ function printProfile(eid){
  setTimeout(()=>window.print(),80);
 }
 function profile(eid){const e=by(D.emps,eid);if(!e){prof=0;return emps()}const cur=empAs(eid)||lastAs(eid),act=!!(cur&&!cur.end),tl=empTimeline(eid),chg=tl.filter(x=>x.type==='transfer'||x.type==='promotion'),pens=tl.filter(x=>x.type==='penalty');
- const bn=b=>b?esc(by(D.branches,b).name):'—',tn=t=>t?esc(by(D.titles,t).name):'—',ar=cur?areaOf(cur.b):null;
- const info=[['الكود',esc(e.code)],['الهاتف',esc(e.phone||'—')],['الرقم القومي',esc(e.nid||'—')],['تاريخ الميلاد',esc(e.dob||'—')],['السن',esc(age(e.dob)||'—')],['العنوان',esc(e.address||'—')],['الفرع الحالي',bn(cur&&cur.b)],['الوظيفة الحالية',tn(cur&&cur.t)],['المنطقة',ar?esc(ar.name):'—'],['مدير المنطقة',ar?esc(ar.manager||'—'):'—'],['تاريخ التعيين',cur?cur.hire:'—'],['بداية الارتباط',cur?cur.start:'—'],['الحالة',badge(act?'active':'resigned')],['مدة الخدمة',cur?spanDays(Math.max(0,days(cur.start,today()))):'—']];
+  const bn=b=>b?esc(by(D.branches,b).name):'—',tn=t=>t?esc(by(D.titles,t).name):'—',ar=cur?areaOf(cur.b):null,bd=cur?bdOf(cur.b):null;
+  const bl=bd&&bd.map?`<a href="${esc(bd.map)}" target="_blank" rel="noopener">🗺 اللوكيشن</a>`:'—';
+
+ const info=[['الكود',esc(e.code)],['الهاتف',esc(e.phone||'—')],['الرقم القومي',esc(e.nid||'—')],['تاريخ الميلاد',esc(e.dob||'—')],['السن',esc(age(e.dob)||'—')],['العنوان',esc(e.address||'—')],['الفرع الحالي',bn(cur&&cur.b)],['اسم الفرع',bd?esc(bd.branch||'—'):'—'],['رقم الفرع',bd?esc(bd.phone||'—'):'—'],['عنوان الفرع',bd?esc(bd.address||'—'):'—'],['لوكيشن الفرع',bd?bl:'—'],['الوظيفة الحالية',tn(cur&&cur.t)],['المنطقة',ar?esc(ar.name):'—'],['مدير المنطقة',ar?esc(ar.manager||'—'):'—'],['تاريخ التعيين',cur?cur.hire:'—'],['بداية الارتباط',cur?cur.start:'—'],['الحالة',badge(act?'active':'resigned')],['مدة الخدمة',cur?spanDays(Math.max(0,days(cur.start,today()))):'—']];
  const kv=info.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
  const chRows=chg.length?`<table><thead><tr><th>التاريخ</th><th>النوع</th><th>من</th><th>إلى</th><th>السبب</th></tr></thead><tbody>${chg.map(x=>`<tr><td>${x.date||'—'}</td><td><span class="b" style="background:${EVC[x.type]};color:#fff">${EVL[x.type]}</span></td><td>${bn(x.fromB)} / ${tn(x.fromT)}</td><td>${bn(x.b)} / ${tn(x.t)}</td><td>${esc(x.reason||'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد ترقيات أو نقل بعد.</div>';
  const pRows=pens.length?`<table><thead><tr><th>التاريخ</th><th>نوع الجزاء</th><th>السبب</th><th>الإجراء</th><th></th></tr></thead><tbody>${pens.map(x=>`<tr><td>${x.date||'—'}</td><td><b>${esc(x.title||'—')}</b></td><td>${esc(x.reason||'—')}</td><td>${esc(x.action||'—')}</td><td><button class="sm dg" data-delpen="${x.evId}">حذف</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد جزاءات مسجّلة.</div>';

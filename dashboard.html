@@ -1687,6 +1687,7 @@ $("#rpword").onclick=wordReport;
 $("#rpx").onclick=()=>{$("#rp").classList.add("hide");document.body.classList.remove("pr-rp")};
 
 /* ---------- تصدير Excel: ملف واحد بـ 4 تابات ---------- */
+function photoUrl(v){const s=String(v==null?"":v).trim();if(!s)return"";if(/^https?:\/\//i.test(s))return s;return "https://drive.google.com/file/d/"+encodeURIComponent(s)+"/view"}
 function xe(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"")}
 function xc(v,st){const num=typeof v==="number"&&isFinite(v);const s=num?(st==="a"?"an":st==="c"?"n":st):st;return `<Cell${s?` ss:StyleID="${s}"`:""}><Data ss:Type="${num?"Number":"String"}">${xe(num?v:String(v==null?"":v))}</Data></Cell>`}
 function xs(name,head,widths,rows){
@@ -1706,9 +1707,9 @@ async function exportExcel(){
  const xs=(name,head,w,rowArr)=>{const cols=w.map(n=>`<Column ss:Width="${n}"/>`).join("");const hr="<Row ss:Height=\"20\">"+head.map(h=>'<Cell ss:StyleID="h"><Data ss:Type="String">'+xe(h)+"</Data></Cell>").join("")+"</Row>";const br=rowArr.map((r,i)=>`<Row>${r.map((v,j)=>cell(v,head[j]==="المسافة (كم)",i%2)).join("")}</Row>`).join("");
  return `<Worksheet ss:Name="${xe(name)}"><Table>${cols}${hr}${br}</Table><AutoFilter x:Range="R1C1:R${rowArr.length+1}C${head.length}"/><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><FreezePanes/><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`;
 };
- const appRows=list=>list.map(r=>{const o={...r,entry:r.entry==="QR"?r.entry:"رابط مباشر",_hr:r.ResponsibleHR||((hrById(r._hr)||{}).name)||"",photo:photoUrl(r.photo)||r.photo||"",EmpCode:empCode(r),PrepHire:hireDate(r),PrepEnd:endDate(r),PrepOut:isOut(r)?"نعم":"لا"};const n=near(r)[0];o["Nearest 1"]=n?n[0]+(n[1]?" ("+n[1]+")":""):"";o["Distance 1 (km)"]=n?n[1]:"";return keys.map(k=>o[k])});
+ const appRows=list=>list.map(r=>{const hrName=r.ResponsibleHR||((hrById(r._hr)||{}).name)||"";const o={...r,entry:r.entry==="QR"?r.entry:"رابط مباشر",ResponsibleHR:hrName,_hr:hrName,photo:photoUrl(r.photo||r.photoId),EmpCode:empCode(r),PrepHire:hireDate(r),PrepEnd:endDate(r),PrepOut:isOut(r)?"نعم":"لا"};const n=near(r)[0];o["Nearest 1"]=n?n[0]+(n[1]?" ("+n[1]+")":""):"";o["Distance 1 (km)"]=n?n[1]:"";return keys.map(k=>o[k])});
  const appsAll=appRows(ROWS);
- const sum=[];STAGES.forEach(st=>sum.push(["الحالة",st,ROWS.filter(r=>r.Status===st).length]));
+ const sum=[];Object.keys(ST).forEach(st=>sum.push(["الحالة",stT(st),ROWS.filter(r=>r.Status===st).length]));
  BRM.forEach(b=>sum.push(["الفرع",b.name,ROWS.filter(r=>r.branch===b.name).length]));
  [["Stores","STORES"],["HQ","HQ"],["Wearhouse","WEARHOUSE"]].forEach(([k,ar])=>sum.push(["نوع الفرع",k,ROWS.filter(r=>{const b=brObj(r.branch);if(k==="Stores")return b&&b.mgr;const kk=brKey(r.branch);return (k==="HQ"&&kk==="hq")||(k==="Wearhouse"&&kk==="wearhouse")}).length]));
  sum.push(["المصدر","QR",ROWS.filter(r=>r.entry==="QR").length],["المصدر","رابط مباشر",ROWS.filter(r=>r.entry!=="QR").length]);

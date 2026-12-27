@@ -371,7 +371,8 @@ const PIPE=ORDER.concat(["Hold","No Show","Rejected"]);
 const ST={"New":"جديد","Under review":"تحت المراجعة","Interview Invitation":"Interview Invitation","Test Floor":"TEST FLOOR","Accepted":"مقبول","Preparing docs":"بيجهز أوراقه","Hired":"تم التعيين","Hold":"HOLD","No Show":"NO SHOW","Rejected":"مرفوض"};
 const CL={"New":"n","Under review":"m","Interview Invitation":"iv","Test Floor":"i","Accepted":"ok","Preparing docs":"pd","Hired":"hd","Hold":"hl","No Show":"ns","Rejected":"rj"};
 const FC=["#d71920","#b3151b","#2563eb","#8f1116","#1a1a1a","#2f7a4f","#0f5132"];
-const WA=["Rejected","Interview Invitation","Test Floor","Accepted","Preparing docs","Hired"],WL={"Rejected":"اعتذار (مرفوض)","Interview Invitation":"دعوة مقابلة","Test Floor":"دعوة TEST FLOOR","Accepted":"قبول","Preparing docs":"تجهيز الأوراق","Hired":"تم التعيين"};
+const WA=["Rejected","Interview Invitation","Interview Invitation HQ","Test Floor","Accepted","Preparing docs","Hired"],WL={"Rejected":"اعتذار (مرفوض)","Interview Invitation":"دعوة مقابلة (في الفرع)","Interview Invitation HQ":"دعوة مقابلة (مقر الشركة)","Test Floor":"دعوة TEST FLOOR","Accepted":"قبول","Preparing docs":"تجهيز الأوراق","Hired":"تم التعيين"};
+const waStatusOf=k=>k==="Interview Invitation HQ"?"Interview Invitation":k;
 const REJ=["Below Required Qualification","No Relevant Experience","Bad Attitude","Not Presentable","Incomplete Hiring Documents","Over the Required Age Limit"];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -406,7 +407,7 @@ async function printA4(sel){
 }
 /* st(k) → اسم الحالة باللغة الحالية */
 const ST_EN={"New":"New","Under review":"Under review","Interview Invitation":"Interview Invitation","Test Floor":"TEST FLOOR","Accepted":"Accepted","Preparing docs":"Preparing docs","Hired":"Hired","Hold":"HOLD","No Show":"NO SHOW","Rejected":"Rejected"};
-const WL_EN={"Rejected":"Politely decline","Test Floor":"Test Floor invite","Accepted":"Acceptance","Preparing docs":"Send documents","Hired":"Onboarding"};
+const WL_EN={"Rejected":"Politely decline","Interview Invitation":"Interview invite (branch)","Interview Invitation HQ":"Interview invite (HQ)","Test Floor":"Test Floor invite","Accepted":"Acceptance","Preparing docs":"Send documents","Hired":"Onboarding"};
 function stT(k){return T(ST[k]||k,ST_EN[k]||k)}
 function wlT(k){return T(WL[k]||k,WL_EN[k]||k)}
 function setLangUI(){
@@ -626,6 +627,7 @@ if(["board","timeline","matrix","funnel","byhr"].indexOf(S.pview)<0)S.pview="boa
 /* ---------- بيانات تجريبية ---------- */
 const DEMO_TPL=[
 {status:"Interview Invitation",text:"أهلاً {name} 👋\n\nيسعدنا نبلغك إن طلبك اتقبل مبدئيًا في MC Men's Club 🎉، وده أول خطوة عشان نكمل معاك إجراءات التوظيف على وظيفة {position} في فرع {branch}.\n\nهيتواصل معاك مسؤول الفرع خلال 24 ساعة لتأكيد ميعاد المقابلة وتفاصيلها.\n\nولو عندك أي استفسار، ردّ علينا هنا ❤️\n\n📢 تابع جروبنا لمعرفة الوظائف المتاحة: https://www.facebook.com/groups/1170726335396107\n\nبالتوفيق،\nفريق الموارد البشرية | MC Men's Club"},
+{status:"Interview Invitation HQ",text:"أهلاً {name} 👋\n\nيسعدنا نبلغك إن طلبك اتقبل مبدئيًا في MC Men's Club 🎉\n\nعشان نكمل خطوات التوظيف، يسعدنا نقابلك مقابلة شخصية في مقر الشركة.\n\n📍 مكان المقابلة:\nشركة MEN'S CLUB\nشبرا الخيمة – مجمع أرض خضر، بجوار كوبري الفرنواني\n\n🕘 مواعيد الاستقبال: من 9 صباحًا حتى 4 عصرًا\n\n📌 اللوكيشن على Google Maps:\nhttps://maps.google.com/maps?q=30.1299206%2C31.237338&z=17&hl=en\n\n📢 أول ما توصل، اسأل عن مسؤول HR الأستاذ / إبراهيم حسن.\n\n📢 تابع جروبنا لمعرفة الوظائف المتاحة: https://www.facebook.com/groups/1170726335396107\n\nلو عندك أي استفسار، قولّنا ❤️\nبالتوفيق،\nفريق الموارد البشرية | MC Men's Club"},
 {status:"Test Floor",text:"أهلاً {name} 👋\nيسعدنا نبلغك إن طلبك اتقبل مبدئياً، وعايزين نحدد معاك ميعاد مقابلة في فرع {branch}. ممكن تبعتلنا الأيام والأوقات المناسبة ليك؟\nMC Men's Club"},
 {status:"Accepted",text:"مبروك {name} 🎉\nيسعدنا نبلغك بقبولك في فريق MC Men's Club على وظيفة {position} في فرع {branch}. هنتواصل معاك لتحديد ميعاد الاستلام والأوراق المطلوبة.\nأهلاً بيك في العيلة 🤍"},
 {status:"Preparing docs",text:"أهلاً {name} 👋\nمبروك على قبولك في MC Men's Club. عشان نبدأ إجراءات التعيين في فرع {branch}، محتاجين منك الأوراق دي:\n• اصل البطاقة (الوجهين)\n• اصل المؤهل الدراسي او اثبات القيد مع كارنيه الجامعة\n• شهادة موقف التجنيد (للذكور)\n• 4 صور شخصية\n• فيش وتشبيه حديث باسم شركة مينز كلوب\n• كعب عمل\n• برينت تأمينى\n• نموذج 111 طبى\nآخر ميعاد لتسليم الأوراق: {deadline}\nلو في أي ورقة ناقصة أو محتاج مساعدة قولنا."},
@@ -1560,7 +1562,7 @@ function openDt(row){
    if(waSel==="Rejected"&&r.RejectSentAt&&!confirm(T("رسالة الرفض اتبعت قبل كده. متأكد إنك عايز تبعت تاني؟","Rejection message already sent. Send it again?")))return;
    window.open(waLink(r,$("#wt").value),"_blank");
    if(waSel==="Rejected"){const at=new Date().toISOString();r.RejectSentAt=at;if(!DEMO)await api(Object.assign({action:"rejectsent",at},idOf(r))).catch(()=>{})}
-   setStatus(r,waSel);$("#ss").value=waSel;
+   const st=waStatusOf(waSel);setStatus(r,st);$("#ss").value=st;
   };
 }
 async function setStatus(r,s){const oS=r.Status,oT=r.StatusChangedAt;r.Status=s;r.StatusChangedAt=new Date().toISOString();draw();
